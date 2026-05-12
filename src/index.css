@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --color-md-surface: #1C1B1F;
+  --color-md-surface-container-lowest: #0F0D13;
+  --color-md-surface-container-low: #1C1B1F;
+  --color-md-surface-container: #211F26;
+  --color-md-surface-container-high: #2B2930;
+  --color-md-surface-container-highest: #36343B;
+
+  --color-md-on-surface: #E6E1E5;
+  --color-md-on-surface-variant: #CAC4D0;
+  --color-md-outline: #938F99;
+  --color-md-outline-variant: #49454F;
+
+  --color-md-primary: #D0BCFF;
+  --color-md-on-primary: #381E72;
+  --color-md-primary-container: #4F378B;
+  --color-md-on-primary-container: #EADDFF;
+  --color-md-primary-fixed: #EADDFF;
+  --color-md-primary-fixed-dim: #D0BCFF;
+  --color-md-on-primary-fixed: #21005D;
+  --color-md-on-primary-fixed-variant: #4F378B;
+
+  --color-md-secondary: #CCC2DC;
+  --color-md-on-secondary: #332D41;
+  --color-md-secondary-container: #4A4458;
+  --color-md-on-secondary-container: #E8DEF8;
+
+  --color-md-tertiary: #EFB8C8;
+  --color-md-on-tertiary: #492532;
+  --color-md-tertiary-container: #633B48;
+  --color-md-on-tertiary-container: #FFD8E4;
+
+  --color-md-error: #F2B8B5;
+  --color-md-on-error: #601410;
+  --color-md-error-container: #8C1D18;
+  --color-md-on-error-container: #F9DEDC;
+
+  --color-md-success: #81C784;
+  --color-md-on-success: #1B5E20;
+  --color-md-warning: #FFB74D;
+  --color-md-on-warning: #4E342E;
+
+  --font-display-large: 400 57px/64px "Google Sans", "Roboto", sans-serif;
+  --font-display-medium: 400 45px/52px "Google Sans", "Roboto", sans-serif;
+  --font-headline-large: 400 32px/40px "Google Sans", "Roboto", sans-serif;
+  --font-headline-medium: 400 28px/36px "Google Sans", "Roboto", sans-serif;
+  --font-headline-small: 400 24px/32px "Google Sans", "Roboto", sans-serif;
+  --font-title-large: 400 22px/28px "Google Sans", "Roboto", sans-serif;
+  --font-title-medium: 500 16px/24px "Google Sans", "Roboto", sans-serif;
+  --font-title-small: 500 14px/20px "Google Sans", "Roboto", sans-serif;
+  --font-label-large: 500 14px/20px "Google Sans", "Roboto", sans-serif;
+  --font-label-medium: 500 12px/16px "Google Sans", "Roboto", sans-serif;
+  --font-label-small: 500 11px/16px "Google Sans", "Roboto", sans-serif;
+  --font-body-large: 400 16px/24px "Google Sans", "Roboto", sans-serif;
+  --font-body-medium: 400 14px/20px "Google Sans", "Roboto", sans-serif;
+  --font-body-small: 400 12px/16px "Google Sans", "Roboto", sans-serif;
+
+  --animate-fade-in: fade-in 0.2s cubic-bezier(0.2, 0, 0, 1);
+  --animate-slide-up: slide-up 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.material-symbol {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}

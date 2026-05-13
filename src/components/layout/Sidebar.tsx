@@ -19,7 +19,7 @@ export function Sidebar() {
             <Layers size={18} className="text-md-on-primary-container" />
           </div>
           <span className="text-md-on-surface text-lg font-medium tracking-tight" style={{ fontFamily: "'Google Sans', sans-serif" }}>
-            Prefair
+            Pairwise Studio
           </span>
         </button>
       </div>

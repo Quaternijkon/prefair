@@ -7,12 +7,12 @@ import type { Project } from "../types/project";
 import type { DatasetItem } from "../types/item";
 import type { CompetitionMode, ParticipantSnapshot } from "../types/competition";
 
-const modeOptions: { value: CompetitionMode; label: string; desc: string }[] = [
-  { value: "elo_ladder", label: "Elo 积分排位赛", desc: "每次比较两个候选项，通过 Elo 积分系统动态更新排名。适合中等规模排序。" },
-  { value: "smart_sampling", label: "智能采样赛", desc: "更严格的主动采样策略，优先比较信息量最大的配对。" },
-  { value: "single_elimination", label: "单淘汰赛", desc: "两两对决，输者淘汰，快速筛选出最强选手。" },
-  { value: "round_robin", label: "循环赛", desc: "每对选手之间都进行一次比赛，适合小样本全面比较。" },
-  { value: "swiss", label: "瑞士轮", desc: "每轮根据当前战绩匹配相近对手，适合中等样本快速排序。" },
+const modeOptions: { value: CompetitionMode; label: string; desc: string; implemented: boolean }[] = [
+  { value: "elo_ladder", label: "Elo 积分排位赛", desc: "每次比较两个候选项，通过 Elo 积分系统动态更新排名。适合中等规模排序。", implemented: true },
+  { value: "smart_sampling", label: "智能采样赛", desc: "更严格的主动采样策略，优先比较信息量最大的配对。", implemented: false },
+  { value: "single_elimination", label: "单淘汰赛", desc: "两两对决，输者淘汰，快速筛选出最强选手。", implemented: false },
+  { value: "round_robin", label: "循环赛", desc: "每对选手之间都进行一次比赛，适合小样本全面比较。", implemented: false },
+  { value: "swiss", label: "瑞士轮", desc: "每轮根据当前战绩匹配相近对手，适合中等样本快速排序。", implemented: false },
 ];
 
 const dimensionPresets = ["整体最佳", "最具创意", "最适合封面", "最有冲击力", "最实用", "最优雅", "最有趣", "最佳设计"];
@@ -44,10 +44,16 @@ export function CompetitionCreatePage() {
     })();
   }, [projectId]);
 
-  const toggleItem = (id: string) => setSelectedIds((prev) => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; });
+  const toggleItem = (id: string) => setSelectedIds((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    return next;
+  });
 
   const handleCreate = async () => {
-    if (!projectId || selectedIds.size < 2 || !name.trim()) return;
+    const selectedMode = modeOptions.find((option) => option.value === mode);
+    if (!projectId || selectedIds.size < 2 || !name.trim() || !selectedMode?.implemented) return;
     const participantIds = Array.from(selectedIds);
     const selectedItems = items.filter((i) => selectedIds.has(i.id));
     const snapshot: ParticipantSnapshot[] = selectedItems.map((item) => ({
@@ -64,6 +70,7 @@ export function CompetitionCreatePage() {
 
   if (!project) return <p className="text-md-on-surface-variant">加载中...</p>;
 
+  const selectedModeOption = modeOptions.find((option) => option.value === mode);
   const selectClass = "w-full px-4 py-2.5 bg-md-surface-container-highest border border-md-outline-variant rounded-2xl text-sm text-md-on-surface focus:outline-none focus:border-md-primary transition-colors appearance-none";
 
   return (
@@ -87,9 +94,13 @@ export function CompetitionCreatePage() {
         <div>
           <label className="block text-xs font-medium text-md-on-surface-variant mb-1.5">比赛模式</label>
           <select value={mode} onChange={(e) => setMode(e.target.value as CompetitionMode)} className={selectClass}>
-            {modeOptions.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+            {modeOptions.map((opt) => (
+              <option key={opt.value} value={opt.value} disabled={!opt.implemented}>
+                {opt.implemented ? opt.label : `${opt.label}（增强阶段可用）`}
+              </option>
+            ))}
           </select>
-          <p className="text-xs text-md-outline mt-1.5 pl-1">{modeOptions.find((o) => o.value === mode)?.desc}</p>
+          <p className="text-xs text-md-outline mt-1.5 pl-1">{selectedModeOption?.desc}</p>
         </div>
         <div>
           <label className="block text-xs font-medium text-md-on-surface-variant mb-1.5">评价维度</label>

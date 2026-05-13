@@ -4,6 +4,8 @@ import { getCompetition } from "../db/repositories/competitionRepository";
 import { getReportByCompetition } from "../db/repositories/reportRepository";
 import type { Competition } from "../types/competition";
 import type { CompetitionReport, RatingSnapshot, ReportInsight } from "../types/report";
+import { downloadRankingCsv } from "../logic/export/exportRankingCsv";
+import { downloadReportMarkdown } from "../logic/export/exportReportMarkdown";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Legend } from "recharts";
 import { Trophy, AlertTriangle, Zap, Target, FileDown, TrendingUp, Tag } from "lucide-react";
 
@@ -28,20 +30,8 @@ export function CompetitionReportPage() {
     (async () => { setCompetition(await getCompetition(competitionId) || null); setReport(await getReportByCompetition(competitionId) || null); })();
   }, [competitionId]);
 
-  const handleExportMarkdown = () => {
-    if (!report || !competition) return;
-    let md = `# ${competition.name}\n\n- **评价维度**: ${competition.dimension}\n- **模式**: ${competition.mode}\n- **参赛**: ${report.summary.participantCount}\n- **比较**: ${report.summary.comparisonCount}\n\n## 排名\n| # | 名称 | 评分 | 可信度 | 胜-负-平 |\n|---|------|------|--------|----------|\n`;
-    for (const r of report.rankings) { const name = competition.participantSnapshot.find((p) => p.itemId === r.itemId)?.name || r.itemId; md += `| ${r.rank} | ${name} | ${r.rating} | ${r.confidence} | ${r.wins}-${r.losses}-${r.draws} |\n`; }
-    md += `\n## 洞察\n`; for (const ins of report.insights) md += `### ${ins.title}\n${ins.description}\n\n`;
-    const blob = new Blob([md], { type: "text/markdown" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `报告-${competition.name}.md`; a.click(); URL.revokeObjectURL(url);
-  };
-
-  const handleExportCsv = () => {
-    if (!report || !competition) return;
-    const rows = ["排名,名称,评分,可信度,胜,负,平,场次"];
-    for (const r of report.rankings) { const name = competition.participantSnapshot.find((p) => p.itemId === r.itemId)?.name || r.itemId; rows.push(`${r.rank},${name},${r.rating},${r.confidence},${r.wins},${r.losses},${r.draws},${r.matches}`); }
-    const blob = new Blob([rows.join("\n")], { type: "text/csv" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `排名-${competition.name}.csv`; a.click(); URL.revokeObjectURL(url);
-  };
+  const handleExportMarkdown = () => { if (report && competition) downloadReportMarkdown(competition, report); };
+  const handleExportCsv = () => { if (report && competition) downloadRankingCsv(competition, report.rankings); };
 
   if (!competition) return <p className="text-md-on-surface-variant">加载中...</p>;
   if (!report) return <p className="text-md-on-surface-variant">报告尚未生成。</p>;

@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useNavigation } from "../stores/navigationStore";
 import { getProject } from "../db/repositories/projectRepository";
 import { getItemsByProject, createItem, softDeleteItem, updateItem } from "../db/repositories/itemRepository";
@@ -21,6 +21,12 @@ export function DatasetPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [textInput, setTextInput] = useState("");
 
+  const loadItems = useCallback(async () => {
+    if (!projectId) return;
+    const allItems = await getItemsByProject(projectId);
+    setItems(allItems);
+  }, [projectId]);
+
   useEffect(() => {
     if (!projectId) return;
     (async () => {
@@ -28,27 +34,31 @@ export function DatasetPage() {
       setProject(p || null);
       await loadItems();
     })();
-  }, [projectId]);
-
-  const loadItems = async () => {
-    if (!projectId) return;
-    const allItems = await getItemsByProject(projectId);
-    setItems(allItems);
-  };
+  }, [projectId, loadItems]);
 
   useEffect(() => {
+    const urls = new Map<string, string>();
+    let cancelled = false;
+
     const loadPreviews = async () => {
-      const urls = new Map<string, string>();
       for (const item of items) {
         if (item.type === "image" && item.assetId) {
           const asset = await getAssetByItemId(item.id);
           if (asset) urls.set(item.id, URL.createObjectURL(asset.blob));
         }
       }
+      if (cancelled) {
+        urls.forEach((url) => URL.revokeObjectURL(url));
+        return;
+      }
       setImageUrls(urls);
     };
+
     loadPreviews();
-    return () => { imageUrls.forEach((url) => URL.revokeObjectURL(url)); };
+    return () => {
+      cancelled = true;
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
   }, [items]);
 
   const handleImageImport = async (files: FileList) => {

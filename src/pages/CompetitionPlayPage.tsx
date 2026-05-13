@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useNavigation } from "../stores/navigationStore";
 import { getCompetition, updateCompetitionStatus } from "../db/repositories/competitionRepository";
 import { getComparisonsByCompetition, createComparison, deleteComparison, getLatestComparison } from "../db/repositories/comparisonRepository";
@@ -21,11 +21,10 @@ export function CompetitionPlayPage() {
   const [competition, setCompetition] = useState<Competition | null>(null);
   const [comparisons, setComparisons] = useState<Comparison[]>([]);
   const [ratings, setRatings] = useState<RatingSnapshot[]>([]);
-  const [currentPair, setCurrentPair] = useState<{ left: ParticipantSnapshot; right: ParticipantSnapshot } | null>(null);
   const [imageUrls, setImageUrls] = useState<Map<string, string>>(new Map());
   const [paused, setPaused] = useState(false);
   const [comparisonCount, setComparisonCount] = useState(0);
-  const [lastActionTime, setLastActionTime] = useState(Date.now());
+  const [lastActionTime, setLastActionTime] = useState(() => Date.now());
   const isProcessing = useRef(false);
 
   useEffect(() => {
@@ -42,15 +41,25 @@ export function CompetitionPlayPage() {
   }, [competitionId, projectId]);
 
   useEffect(() => {
+    const urls = new Map<string, string>();
+    let cancelled = false;
+
     const loadUrls = async () => {
-      const urls = new Map<string, string>();
       for (const p of competition?.participantSnapshot || []) {
         if (p.type === "image" && p.assetId) { const asset = await getAssetByItemId(p.itemId); if (asset) urls.set(p.itemId, URL.createObjectURL(asset.blob)); }
       }
+      if (cancelled) {
+        urls.forEach((url) => URL.revokeObjectURL(url));
+        return;
+      }
       setImageUrls(urls);
     };
+
     loadUrls();
-    return () => { imageUrls.forEach((url) => URL.revokeObjectURL(url)); };
+    return () => {
+      cancelled = true;
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
   }, [competition]);
 
   const selectPair = useCallback(() => {
@@ -62,13 +71,16 @@ export function CompetitionPlayPage() {
     return left && right ? { left, right } : null;
   }, [competition, comparisons, ratings]);
 
-  useEffect(() => { if (paused || !competition) return; setCurrentPair(selectPair()); }, [paused, competition, selectPair]);
+  const currentPair = useMemo(() => {
+    if (paused || !competition) return null;
+    return selectPair();
+  }, [paused, competition, selectPair]);
 
-  const handleEnd = async () => {
+  const handleEnd = useCallback(async () => {
     if (!competition) return;
     await updateCompetitionStatus(competition.id, "completed", { completedAt: new Date().toISOString() });
     navigate({ route: "competition-results", projectId: projectId || "", competitionId: competition.id });
-  };
+  }, [competition, navigate, projectId]);
 
   const handleResult = useCallback(async (result: ComparisonResult) => {
     if (!competition || !projectId || !currentPair || isProcessing.current || paused) return;
@@ -81,9 +93,9 @@ export function CompetitionPlayPage() {
     setLastActionTime(Date.now());
     if (competition.settings.maxComparisons && comparisonCount + 1 >= competition.settings.maxComparisons) await handleEnd();
     isProcessing.current = false;
-  }, [competition, projectId, currentPair, comparisons, lastActionTime, paused, comparisonCount]);
+  }, [competition, projectId, currentPair, comparisons, lastActionTime, paused, comparisonCount, handleEnd]);
 
-  const handleUndo = async () => {
+  const handleUndo = useCallback(async () => {
     if (!competition) return;
     const latest = await getLatestComparison(competition.id); if (!latest) return;
     await deleteComparison(latest.id);
@@ -91,7 +103,7 @@ export function CompetitionPlayPage() {
     setComparisons(newComparisons);
     setRatings(computeRankings(competition.participantItemIds, newComparisons));
     setComparisonCount(newComparisons.filter((c) => c.result !== "skip").length);
-  };
+  }, [competition, comparisons]);
 
   const handleTogglePause = async () => {
     if (!competition) return;
@@ -122,7 +134,7 @@ export function CompetitionPlayPage() {
   const progress = maxComp > 0 ? Math.round((comparisonCount / maxComp) * 100) : 0;
   const topK = competition.settings.targetTopK || 10;
 
-  const renderItem = (p: ParticipantSnapshot, _side: "left" | "right") => (
+  const renderItem = (p: ParticipantSnapshot) => (
     <div className="flex-1 flex flex-col items-center justify-center p-6 min-h-0">
       {p.type === "image" && imageUrls.has(p.itemId) ? (
         <img src={imageUrls.get(p.itemId)} alt={blind ? "" : p.name} className="max-w-full max-h-[50vh] object-contain rounded-2xl" />
@@ -169,9 +181,9 @@ export function CompetitionPlayPage() {
         </div>
       ) : currentPair ? (
         <div className="flex-1 flex min-h-0">
-          <div className="flex-1 border-r border-md-outline-variant bg-md-surface-container-lowest/50 flex items-center justify-center min-w-0">{renderItem(currentPair.left, "left")}</div>
+          <div className="flex-1 border-r border-md-outline-variant bg-md-surface-container-lowest/50 flex items-center justify-center min-w-0">{renderItem(currentPair.left)}</div>
           <div className="flex flex-col items-center justify-center px-2 shrink-0 w-16"><span className="text-xs font-bold text-md-outline uppercase">VS</span></div>
-          <div className="flex-1 border-l border-md-outline-variant bg-md-surface-container-lowest/50 flex items-center justify-center min-w-0">{renderItem(currentPair.right, "right")}</div>
+          <div className="flex-1 border-l border-md-outline-variant bg-md-surface-container-lowest/50 flex items-center justify-center min-w-0">{renderItem(currentPair.right)}</div>
         </div>
       ) : (
         <div className="flex-1 flex items-center justify-center">

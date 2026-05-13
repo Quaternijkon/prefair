@@ -30,7 +30,7 @@ export function SettingsPage() {
 
       <div className="bg-md-surface-container-low rounded-3xl p-6">
         <h2 className="font-medium text-md-on-surface mb-2 flex items-center gap-2"><Info size={16} /> 关于</h2>
-        <p className="text-sm text-md-on-surface-variant">Prefair v0.1.0 (MVP)</p>
+        <p className="text-sm text-md-on-surface-variant">Pairwise Studio v0.1.0 (MVP)</p>
         <p className="text-xs text-md-outline mt-1 leading-relaxed">基于 Material Design 3 的纯前端成对比较排序与分析工具。支持图片和文本项目，提供 Elo 积分排名、多维度分析报告和完整的导入导出功能。</p>
       </div>
     </div>

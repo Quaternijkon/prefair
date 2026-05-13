@@ -8,6 +8,7 @@ import type { Competition } from "../types/competition";
 import type { RatingSnapshot, CompetitionReport } from "../types/report";
 import { generateReport } from "../logic/analytics/reportBuilder";
 import { createReport } from "../db/repositories/reportRepository";
+import { downloadRankingCsv } from "../logic/export/exportRankingCsv";
 import { FileDown, BarChart3 } from "lucide-react";
 
 const confLabel = (c: number) => { if (c >= 90) return "高可信"; if (c >= 70) return "较可信"; if (c >= 40) return "中等"; return "低可信"; };
@@ -43,12 +44,7 @@ export function CompetitionResultsPage() {
 
   const sorted = [...ratings].sort((a, b) => { if (sortBy === "rating") return b.rating - a.rating; if (sortBy === "confidence") return b.confidence - a.confidence; return b.matches - a.matches; });
 
-  const handleExportCsv = () => {
-    if (!competition) return;
-    const rows = ["排名,名称,评分,可信度,胜,负,平,场次"];
-    for (const r of ratings) { const name = competition.participantSnapshot.find((p) => p.itemId === r.itemId)?.name || r.itemId; rows.push(`${r.rank},${name},${r.rating},${r.confidence},${r.wins},${r.losses},${r.draws},${r.matches}`); }
-    const blob = new Blob([rows.join("\n")], { type: "text/csv" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `排名-${competition.name}.csv`; a.click(); URL.revokeObjectURL(url);
-  };
+  const handleExportCsv = () => { if (competition) downloadRankingCsv(competition, ratings); };
 
   if (!competition) return <p className="text-md-on-surface-variant">加载中...</p>;
 

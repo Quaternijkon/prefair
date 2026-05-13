@@ -1,5 +1,5 @@
 import { useNavigation, type Page } from "../../stores/navigationStore";
-import { Settings, Layers } from "lucide-react";
+import { BarChart3, GitCompareArrows, Layers, Settings, Sparkles } from "lucide-react";
 
 export function Sidebar() {
   const { page, navigate } = useNavigation();
@@ -9,32 +9,53 @@ export function Sidebar() {
   ];
 
   return (
-    <aside className="w-56 flex flex-col shrink-0 bg-md-surface-container-lowest border-r border-md-outline-variant">
-      <div className="px-4 py-4 border-b border-md-outline-variant">
+    <aside className="chrome-sidebar">
+      <div className="px-4 py-5">
         <button
           onClick={() => navigate({ route: "project-list" })}
-          className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+          className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition hover:bg-md-surface-container-high"
         >
-          <div className="w-8 h-8 rounded-xl bg-md-primary-container flex items-center justify-center">
-            <Layers size={18} className="text-md-on-primary-container" />
+          <div className="brand-mark">
+            <span className="brand-dot bg-google-blue" />
+            <span className="brand-dot bg-google-red" />
+            <span className="brand-dot bg-google-yellow" />
+            <span className="brand-dot bg-google-green" />
           </div>
-          <span className="text-md-on-surface text-lg font-medium tracking-tight" style={{ fontFamily: "'Google Sans', sans-serif" }}>
-            Pairwise Studio
-          </span>
+          <div className="min-w-0">
+            <span className="block truncate text-sm font-semibold text-md-on-surface">Pairwise Studio</span>
+            <span className="block text-[11px] text-md-on-surface-variant">Rank with clarity</span>
+          </div>
         </button>
       </div>
 
-      <nav className="flex-1 px-2 py-3 space-y-1">
+      <div className="mx-4 mb-4 rounded-lg border border-md-outline-variant bg-md-surface-container-low p-3 shadow-sm">
+        <div className="mb-3 flex items-center gap-2 text-xs font-medium text-md-on-surface">
+          <Sparkles size={14} className="text-md-primary" />
+          Decision engine
+        </div>
+        <div className="grid grid-cols-2 gap-2 text-center">
+          <div className="rounded-lg bg-md-surface-container px-2 py-2">
+            <GitCompareArrows size={14} className="mx-auto mb-1 text-google-blue" />
+            <span className="text-[10px] text-md-on-surface-variant">Pairwise</span>
+          </div>
+          <div className="rounded-lg bg-md-surface-container px-2 py-2">
+            <BarChart3 size={14} className="mx-auto mb-1 text-google-green" />
+            <span className="text-[10px] text-md-on-surface-variant">Reports</span>
+          </div>
+        </div>
+      </div>
+
+      <nav className="flex-1 px-3 py-2 space-y-1">
         {navItems.map(({ label, route, icon: Icon }) => {
           const active = page.route === route;
           return (
             <button
               key={route}
               onClick={() => navigate({ route } as Page)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-sm transition-all duration-200 ${
+              className={`nav-pill ${
                 active
-                  ? "bg-md-secondary-container text-md-on-secondary-container"
-                  : "text-md-on-surface-variant hover:bg-md-surface-container-highest"
+                  ? "nav-pill-active"
+                  : "text-md-on-surface-variant hover:bg-md-surface-container-high"
               }`}
             >
               <Icon size={20} />
@@ -44,13 +65,13 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="px-2 py-3 border-t border-md-outline-variant">
+      <div className="px-3 py-4">
         <button
           onClick={() => navigate({ route: "settings" })}
-          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-sm transition-all duration-200 ${
+          className={`nav-pill ${
             page.route === "settings"
-              ? "bg-md-secondary-container text-md-on-secondary-container"
-              : "text-md-on-surface-variant hover:bg-md-surface-container-highest"
+              ? "nav-pill-active"
+              : "text-md-on-surface-variant hover:bg-md-surface-container-high"
           }`}
         >
           <Settings size={20} />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useNavigation } from "../stores/navigationStore";
 import { getProject } from "../db/repositories/projectRepository";
 import { getCompetitionsByProject } from "../db/repositories/competitionRepository";
@@ -35,33 +35,37 @@ export function CompetitionListPage() {
   if (!project) return <p className="text-md-on-surface-variant">加载中...</p>;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5 animate-fade-in">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto max-w-6xl space-y-6 animate-fade-in">
+      <div className="hero-panel p-6">
+        <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-2xl font-medium text-md-on-surface" style={{ fontFamily: "'Google Sans', sans-serif" }}>比赛列表</h1>
-          <p className="text-sm text-md-on-surface-variant mt-1">{project.name}</p>
+          <span className="accent-chip mb-3">Competitions</span>
+          <h1 className="text-3xl font-semibold text-md-on-surface">比赛列表</h1>
+          <p className="mt-2 text-sm text-md-on-surface-variant">{project.name} · 管理所有比较任务和报告入口</p>
         </div>
         <button onClick={() => navigate({ route: "competition-create", projectId: project.id })}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium text-md-on-primary bg-md-primary hover:shadow-md hover:brightness-110 transition-all duration-200">
+          className="primary-action">
           <Plus size={18} /> 新建比赛
         </button>
+        </div>
       </div>
       {competitions.length === 0 ? (
-        <div className="text-center py-24 bg-md-surface-container-low rounded-3xl">
+        <div className="surface-card text-center py-24">
           <Trophy size={48} className="mx-auto text-md-outline mb-3" />
-          <p className="text-md-on-surface-variant text-sm">暂无比赛</p>
-          <p className="text-xs text-md-outline mt-1">创建一场比赛开始成对比较</p>
+          <p className="text-lg font-semibold text-md-on-surface">暂无比赛</p>
+          <p className="text-sm text-md-on-surface-variant mt-1">创建一场比赛开始成对比较</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid gap-4 lg:grid-cols-2">
           {competitions.map((comp) => (
-            <div key={comp.id} className="bg-md-surface-container-low rounded-3xl p-5 transition-all duration-200 border border-transparent hover:border-md-outline-variant">
+            <div key={comp.id} className="surface-card surface-card-hover p-5">
+              <div className="google-rail mb-4" />
               <div className="flex items-start justify-between">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     {statusIcon(comp.status)}
                     <h3 className="font-medium text-md-on-surface truncate">{comp.name}</h3>
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColor(comp.status)}`}>{statusLabels[comp.status]}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusColor(comp.status)}`}>{statusLabels[comp.status]}</span>
                   </div>
                   {comp.description && <p className="text-xs text-md-on-surface-variant mt-1 truncate">{comp.description}</p>}
                   <div className="flex gap-3 mt-2 text-xs text-md-outline">
@@ -75,7 +79,7 @@ export function CompetitionListPage() {
                   if (comp.status === "completed") navigate({ route: "competition-report", projectId: project.id, competitionId: comp.id });
                   else if (comp.status === "running" || comp.status === "paused") navigate({ route: "competition-play", projectId: project.id, competitionId: comp.id });
                   else navigate({ route: "competition-play", projectId: project.id, competitionId: comp.id });
-                }} className="px-5 py-2.5 rounded-2xl text-sm font-medium text-md-on-secondary-container bg-md-secondary-container hover:brightness-110 transition-all shrink-0 ml-4">
+                }} className="secondary-action shrink-0 ml-4">
                   {comp.status === "completed" ? "查看报告" : comp.status === "running" ? "继续比赛" : "开始比赛"}
                 </button>
               </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useNavigation } from "../stores/navigationStore";
 import { getCompetition } from "../db/repositories/competitionRepository";
 import { getComparisonsByCompetition } from "../db/repositories/comparisonRepository";
@@ -49,38 +49,41 @@ export function CompetitionResultsPage() {
   if (!competition) return <p className="text-md-on-surface-variant">加载中...</p>;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5 animate-fade-in">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto max-w-6xl space-y-6 animate-fade-in">
+      <div className="hero-panel p-6">
+        <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-medium text-md-on-surface" style={{ fontFamily: "'Google Sans', sans-serif" }}>比赛结果</h1>
-          <p className="text-sm text-md-on-surface-variant mt-1">{competition.name} · {competition.dimension}</p>
+          <span className="accent-chip mb-3">Results</span>
+          <h1 className="text-3xl font-semibold text-md-on-surface">比赛结果</h1>
+          <p className="mt-2 text-sm text-md-on-surface-variant">{competition.name} · {competition.dimension}</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={handleExportCsv} className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium text-md-on-tertiary-container bg-md-tertiary-container hover:brightness-110 transition-all">
+          <button onClick={handleExportCsv} className="secondary-action">
             <FileDown size={18} /> 导出 CSV
           </button>
           {!report ? (
-            <button onClick={handleGenerateReport} disabled={generating} className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium text-md-on-primary bg-md-primary hover:brightness-110 disabled:opacity-40 transition-all">
+            <button onClick={handleGenerateReport} disabled={generating} className="primary-action disabled:opacity-40">
               <BarChart3 size={18} /> {generating ? "生成中..." : "生成分析报告"}
             </button>
           ) : (
-            <button onClick={() => navigate({ route: "competition-report", projectId: projectId || "", competitionId: competition.id })} className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium text-md-on-secondary-container bg-md-secondary-container hover:brightness-110 transition-all">
+            <button onClick={() => navigate({ route: "competition-report", projectId: projectId || "", competitionId: competition.id })} className="primary-action">
               <FileDown size={18} /> 查看报告
             </button>
           )}
         </div>
+        </div>
       </div>
 
-      <div className="flex gap-1.5 bg-md-surface-container-low rounded-2xl p-1">
+      <div className="surface-card flex gap-1.5 p-1">
         {([{ k: "rating" as const, l: "按评分" }, { k: "confidence" as const, l: "按可信度" }, { k: "matches" as const, l: "按场次" }]).map(({ k, l }) => (
           <button key={k} onClick={() => setSortBy(k)}
-            className={`flex-1 py-2 rounded-xl text-xs font-medium transition-all ${sortBy === k ? "bg-md-secondary-container text-md-on-secondary-container shadow-sm" : "text-md-on-surface-variant hover:text-md-on-surface"}`}>
+            className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-all ${sortBy === k ? "bg-md-primary-container text-md-on-primary-container shadow-sm" : "text-md-on-surface-variant hover:text-md-on-surface"}`}>
             {l}
           </button>
         ))}
       </div>
 
-      <div className="bg-md-surface-container-low rounded-3xl overflow-hidden">
+      <div className="surface-card overflow-hidden">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-md-outline-variant text-left text-xs text-md-on-surface-variant font-medium">

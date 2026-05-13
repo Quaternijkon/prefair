@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useNavigation } from "../stores/navigationStore";
 import { getProject, setProjectExportedAt } from "../db/repositories/projectRepository";
 import { getItemsByProject } from "../db/repositories/itemRepository";
@@ -10,7 +10,7 @@ import { exportProject } from "../logic/export/exportProject";
 import type { Project } from "../types/project";
 import type { Competition } from "../types/competition";
 import { formatDate } from "../utils/date";
-import { Database, Trophy, Play, FileDown, Settings } from "lucide-react";
+import { Database, Trophy, Play, FileDown, Settings, Sparkles, TimerReset, BarChart3 } from "lucide-react";
 
 export function ProjectOverviewPage() {
   const { page, navigate } = useNavigation();
@@ -66,80 +66,112 @@ export function ProjectOverviewPage() {
   const completedCount = competitions.filter((c) => c.status === "completed").length;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
-      <div className="bg-md-surface-container-low rounded-3xl p-6">
-        <div className="flex items-center gap-4 mb-3">
-          <div className="w-14 h-14 rounded-2xl bg-md-primary-container flex items-center justify-center shrink-0">
-            <span className="text-2xl font-bold text-md-on-primary-container">{project.name[0]}</span>
+    <div className="mx-auto max-w-6xl space-y-6 animate-fade-in">
+      <div className="hero-panel p-6 md:p-8">
+        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex items-start gap-5">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-md-primary-container shadow-sm">
+              <span className="text-3xl font-bold text-md-on-primary-container">{project.name[0]}</span>
+            </div>
+            <div>
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-md-outline-variant bg-md-surface-container-low px-3 py-1.5 text-xs font-semibold text-md-on-surface-variant">
+                <Sparkles size={14} className="text-google-blue" />
+                Active project
+              </div>
+              <h1 className="text-3xl font-semibold text-md-on-surface md:text-4xl">{project.name}</h1>
+              {project.description && (
+                <p className="mt-2 max-w-xl text-sm leading-6 text-md-on-surface-variant">{project.description}</p>
+              )}
+              <div className="mt-4 flex flex-wrap gap-2 text-xs">
+                <span className="accent-chip">{project.itemType === "image" ? "图片项目" : "文本项目"}</span>
+                <span className="accent-chip">创建于 {formatDate(project.createdAt)}</span>
+                <span className="accent-chip">Schema v{project.schemaVersion}</span>
+              </div>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-medium text-md-on-surface" style={{ fontFamily: "'Google Sans', sans-serif" }}>{project.name}</h1>
-            {project.description && (
-              <p className="text-sm text-md-on-surface-variant mt-0.5">{project.description}</p>
-            )}
+          <div className="flex flex-wrap gap-3">
+            <button onClick={handleExport} className="secondary-action">
+              <FileDown size={18} />
+              导出项目
+            </button>
+            <button onClick={() => navigate({ route: "competition-create", projectId: project.id })} className="primary-action">
+              <Play size={18} />
+              新建比赛
+            </button>
           </div>
-        </div>
-        <div className="flex gap-3 ml-[72px] text-xs">
-          <span className="px-2 py-0.5 bg-md-secondary-container text-md-on-secondary-container rounded-full font-medium">
-            {project.itemType === "image" ? "图片" : "文本"}
-          </span>
-          <span className="text-md-outline">创建于 {formatDate(project.createdAt)}</span>
-          <span className="text-md-outline">v{project.schemaVersion}</span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <button
           onClick={() => navigate({ route: "dataset", projectId: project.id })}
-          className="bg-md-surface-container-low hover:bg-md-surface-container-high rounded-3xl p-5 text-left transition-all duration-200 border border-transparent hover:border-md-outline-variant"
+          className="surface-card surface-card-hover p-5 text-left"
         >
-          <div className="w-12 h-12 rounded-2xl bg-md-tertiary-container flex items-center justify-center mb-3">
+          <div className="google-rail mb-4" />
+          <div className="w-12 h-12 rounded-lg bg-md-tertiary-container flex items-center justify-center mb-3">
             <Database size={22} className="text-md-on-tertiary-container" />
           </div>
-          <p className="font-medium text-md-on-surface">数据集</p>
+          <p className="font-semibold text-md-on-surface">数据集</p>
           <p className="text-sm text-md-on-surface-variant mt-1">
             {itemCount} 个{project.itemType === "image" ? "图片" : "文本"}项
           </p>
         </button>
         <button
           onClick={() => navigate({ route: "competition-list", projectId: project.id })}
-          className="bg-md-surface-container-low hover:bg-md-surface-container-high rounded-3xl p-5 text-left transition-all duration-200 border border-transparent hover:border-md-outline-variant"
+          className="surface-card surface-card-hover p-5 text-left"
         >
-          <div className="w-12 h-12 rounded-2xl bg-md-secondary-container flex items-center justify-center mb-3">
+          <div className="google-rail mb-4" />
+          <div className="w-12 h-12 rounded-lg bg-md-secondary-container flex items-center justify-center mb-3">
             <Trophy size={22} className="text-md-on-secondary-container" />
           </div>
-          <p className="font-medium text-md-on-surface">比赛</p>
+          <p className="font-semibold text-md-on-surface">比赛</p>
           <p className="text-sm text-md-on-surface-variant mt-1">
             {draftCount} 草稿 · {runningCount} 进行中 · {completedCount} 已完成
           </p>
         </button>
         <button
           onClick={() => navigate({ route: "competition-create", projectId: project.id })}
-          className="bg-md-surface-container-low hover:bg-md-surface-container-high rounded-3xl p-5 text-left transition-all duration-200 border border-transparent hover:border-md-outline-variant"
+          className="surface-card surface-card-hover p-5 text-left"
         >
-          <div className="w-12 h-12 rounded-2xl bg-md-primary-container flex items-center justify-center mb-3">
+          <div className="google-rail mb-4" />
+          <div className="w-12 h-12 rounded-lg bg-md-primary-container flex items-center justify-center mb-3">
             <Play size={22} className="text-md-on-primary-container" />
           </div>
-          <p className="font-medium text-md-on-surface">新建比赛</p>
+          <p className="font-semibold text-md-on-surface">新建比赛</p>
           <p className="text-sm text-md-on-surface-variant mt-1">开始成对比较排序</p>
         </button>
       </div>
 
-      <div className="flex gap-2">
-        <button
-          onClick={handleExport}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium text-md-on-tertiary-container bg-md-tertiary-container hover:brightness-110 transition-all duration-200"
-        >
-          <FileDown size={18} />
-          导出项目
-        </button>
-        <button
-          onClick={() => navigate({ route: "settings" })}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium text-md-on-surface-variant hover:bg-md-surface-container-highest transition-all duration-200"
-        >
-          <Settings size={18} />
-          设置
-        </button>
+      <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="surface-card p-5">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-md-on-surface">下一步</h2>
+              <p className="text-sm text-md-on-surface-variant">把候选项组织成可判断的比赛。</p>
+            </div>
+            <TimerReset size={22} className="text-google-blue" />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <button onClick={() => navigate({ route: "dataset", projectId: project.id })} className="secondary-action justify-start">管理数据集</button>
+            <button onClick={() => navigate({ route: "competition-list", projectId: project.id })} className="secondary-action justify-start">查看比赛</button>
+          </div>
+        </div>
+        <div className="surface-card p-5">
+          <div className="mb-4 flex items-center gap-3">
+            <BarChart3 size={20} className="text-google-green" />
+            <h2 className="text-lg font-semibold text-md-on-surface">项目控制</h2>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={handleExport} className="secondary-action">
+              <FileDown size={18} />
+              导出项目
+            </button>
+            <button onClick={() => navigate({ route: "settings" })} className="secondary-action">
+              <Settings size={18} />
+              设置
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

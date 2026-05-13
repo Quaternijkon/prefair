@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useNavigation } from "../stores/navigationStore";
 import { getProject } from "../db/repositories/projectRepository";
 import { getItemsByProject } from "../db/repositories/itemRepository";
@@ -71,25 +71,29 @@ export function CompetitionCreatePage() {
   if (!project) return <p className="text-md-on-surface-variant">加载中...</p>;
 
   const selectedModeOption = modeOptions.find((option) => option.value === mode);
-  const selectClass = "w-full px-4 py-2.5 bg-md-surface-container-highest border border-md-outline-variant rounded-2xl text-sm text-md-on-surface focus:outline-none focus:border-md-primary transition-colors appearance-none";
+  const selectClass = "w-full rounded-lg border border-md-outline-variant bg-md-surface-container px-4 py-3 text-sm text-md-on-surface outline-none transition focus:border-md-primary focus:ring-4 focus:ring-md-primary/10 appearance-none";
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
-      <div>
-        <h1 className="text-2xl font-medium text-md-on-surface" style={{ fontFamily: "'Google Sans', sans-serif" }}>创建比赛</h1>
-        <p className="text-sm text-md-on-surface-variant mt-1">{project.name}</p>
+    <div className="mx-auto max-w-4xl space-y-6 animate-fade-in">
+      <div className="hero-panel p-6">
+        <div className="relative z-10">
+          <span className="accent-chip mb-3">New competition</span>
+          <h1 className="text-3xl font-semibold text-md-on-surface">创建比赛</h1>
+          <p className="mt-2 text-sm text-md-on-surface-variant">{project.name} · 设置评价维度、参赛范围和比较预算。</p>
+        </div>
       </div>
 
-      <div className="space-y-4 bg-md-surface-container-low rounded-3xl p-5">
+      <div className="surface-card space-y-4 p-5">
+        <div className="google-rail" />
         <div>
           <label className="block text-xs font-medium text-md-on-surface-variant mb-1.5">比赛名称</label>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="例如：最佳Logo评选"
-            className="w-full px-4 py-2.5 bg-md-surface-container-highest border border-md-outline-variant rounded-2xl text-sm text-md-on-surface placeholder:text-md-outline focus:outline-none focus:border-md-primary transition-colors" autoFocus />
+            className="w-full rounded-lg border border-md-outline-variant bg-md-surface-container px-4 py-3 text-sm text-md-on-surface placeholder:text-md-outline outline-none transition focus:border-md-primary focus:ring-4 focus:ring-md-primary/10" autoFocus />
         </div>
         <div>
           <label className="block text-xs font-medium text-md-on-surface-variant mb-1.5">比赛描述（可选）</label>
           <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="比赛目的和说明"
-            className="w-full px-4 py-2.5 bg-md-surface-container-highest border border-md-outline-variant rounded-2xl text-sm text-md-on-surface placeholder:text-md-outline focus:outline-none focus:border-md-primary transition-colors" />
+            className="w-full rounded-lg border border-md-outline-variant bg-md-surface-container px-4 py-3 text-sm text-md-on-surface placeholder:text-md-outline outline-none transition focus:border-md-primary focus:ring-4 focus:ring-md-primary/10" />
         </div>
         <div>
           <label className="block text-xs font-medium text-md-on-surface-variant mb-1.5">比赛模式</label>
@@ -107,30 +111,30 @@ export function CompetitionCreatePage() {
           {useCustomDimension ? (
             <div className="flex gap-2">
               <input value={customDimension} onChange={(e) => setCustomDimension(e.target.value)} placeholder="输入自定义评价维度"
-                className="flex-1 px-4 py-2.5 bg-md-surface-container-highest border border-md-outline-variant rounded-2xl text-sm text-md-on-surface placeholder:text-md-outline focus:outline-none focus:border-md-primary transition-colors" autoFocus />
-              <button onClick={() => setUseCustomDimension(false)} className="px-4 py-2.5 rounded-2xl text-sm font-medium text-md-primary hover:bg-md-primary-container/20 transition-colors">预设</button>
+                className="flex-1 rounded-lg border border-md-outline-variant bg-md-surface-container px-4 py-3 text-sm text-md-on-surface placeholder:text-md-outline outline-none transition focus:border-md-primary focus:ring-4 focus:ring-md-primary/10" autoFocus />
+              <button onClick={() => setUseCustomDimension(false)} className="secondary-action">预设</button>
             </div>
           ) : (
             <div className="flex gap-2">
               <select value={dimension} onChange={(e) => setDimension(e.target.value)} className={`flex-1 ${selectClass}`}>
                 {dimensionPresets.map((d) => <option key={d} value={d}>{d}</option>)}
               </select>
-              <button onClick={() => { setUseCustomDimension(true); setCustomDimension(""); }} className="px-4 py-2.5 rounded-2xl text-sm font-medium text-md-primary hover:bg-md-primary-container/20 transition-colors">自定义</button>
+              <button onClick={() => { setUseCustomDimension(true); setCustomDimension(""); }} className="secondary-action">自定义</button>
             </div>
           )}
         </div>
       </div>
 
-      <div className="space-y-4 bg-md-surface-container-low rounded-3xl p-5">
+      <div className="surface-card space-y-4 p-5">
         <h3 className="font-medium text-md-on-surface">参赛选手</h3>
         <p className="text-sm text-md-on-surface-variant">已选择 {selectedIds.size}/{items.length} 项</p>
         <div className="flex gap-2">
-          <button onClick={() => setSelectedIds(new Set(items.map((i) => i.id)))} className="px-3 py-1.5 rounded-full text-xs font-medium text-md-on-secondary-container bg-md-secondary-container hover:brightness-110 transition-colors">全选</button>
-          <button onClick={() => setSelectedIds(new Set())} className="px-3 py-1.5 rounded-full text-xs font-medium text-md-on-surface-variant hover:bg-md-surface-container-highest transition-colors">取消全选</button>
+          <button onClick={() => setSelectedIds(new Set(items.map((i) => i.id)))} className="secondary-action min-h-8 px-3 text-xs">全选</button>
+          <button onClick={() => setSelectedIds(new Set())} className="secondary-action min-h-8 px-3 text-xs">取消全选</button>
         </div>
         <div className="max-h-48 overflow-auto space-y-1">
           {items.map((item) => (
-            <label key={item.id} className="flex items-center gap-3 px-3 py-2 rounded-2xl hover:bg-md-surface-container-highest cursor-pointer text-sm">
+            <label key={item.id} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-md-surface-container-high cursor-pointer text-sm">
               <input type="checkbox" checked={selectedIds.has(item.id)} onChange={() => toggleItem(item.id)} className="accent-md-primary w-4 h-4" />
               <span className="text-md-on-surface truncate flex-1">{item.name}</span>
               <span className="text-xs text-md-outline">{item.type === "image" ? "图片" : "文本"}</span>
@@ -139,7 +143,7 @@ export function CompetitionCreatePage() {
         </div>
       </div>
 
-      <div className="space-y-4 bg-md-surface-container-low rounded-3xl p-5">
+      <div className="surface-card space-y-4 p-5">
         <h3 className="font-medium text-md-on-surface">比赛设置</h3>
         <div className="grid grid-cols-2 gap-4">
           <div>
@@ -175,7 +179,7 @@ export function CompetitionCreatePage() {
       </div>
 
       <button onClick={handleCreate} disabled={selectedIds.size < 2 || !name.trim()}
-        className="w-full py-3 rounded-2xl text-sm font-medium text-md-on-primary bg-md-primary hover:shadow-md hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200">
+        className="primary-action w-full disabled:opacity-40">
         {selectedIds.size < 2 ? "至少选择 2 名参赛选手" : "创建比赛并开始对战"}
       </button>
     </div>

@@ -137,7 +137,7 @@ export function CompetitionPlayPage() {
   const renderItem = (p: ParticipantSnapshot) => (
     <div className="flex-1 flex flex-col items-center justify-center p-6 min-h-0">
       {p.type === "image" && imageUrls.has(p.itemId) ? (
-        <img src={imageUrls.get(p.itemId)} alt={blind ? "" : p.name} className="max-w-full max-h-[50vh] object-contain rounded-2xl" />
+        <img src={imageUrls.get(p.itemId)} alt={blind ? "" : p.name} className="max-h-[50vh] max-w-full rounded-lg object-contain" />
       ) : p.type === "text" ? (
         <div className="text-sm text-md-on-surface max-h-[50vh] overflow-auto whitespace-pre-wrap text-center leading-relaxed">{p.content || p.name}</div>
       ) : (
@@ -148,26 +148,29 @@ export function CompetitionPlayPage() {
   );
 
   return (
-    <div className="flex flex-col h-full -m-6">
-      <div className="flex items-center justify-between px-5 py-3 bg-md-surface-container-lowest border-b border-md-outline-variant shrink-0">
-        <div className="flex items-center gap-3 text-sm">
-          <span className="font-medium text-md-on-surface">{competition.name}</span>
+    <div className="-m-7 flex h-full flex-col overflow-hidden rounded-[10px] border border-md-outline-variant bg-md-surface-container-low shadow-[var(--shadow-soft)]">
+      <div className="shrink-0 border-b border-md-outline-variant bg-md-surface-container-lowest/80 px-5 py-3 backdrop-blur-xl">
+        <div className="google-rail mb-3" />
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <span className="font-semibold text-md-on-surface">{competition.name}</span>
           <span className="text-md-outline">·</span>
           <span className="text-xs text-md-outline">{modeLabels[competition.mode] || competition.mode}</span>
           <span className="text-md-outline">·</span>
           <span className="text-md-on-surface-variant">{comparisonCount} 次比较</span>
           {maxComp > 0 && (<><span className="text-md-outline">·</span><span className="text-md-on-surface-variant">{progress}%</span>
-            <div className="w-20 h-1.5 bg-md-surface-container-highest rounded-full overflow-hidden">
+            <div className="w-28 h-2 bg-md-surface-container-highest rounded-full overflow-hidden">
               <div className="h-full bg-md-primary rounded-full transition-all duration-300" style={{ width: `${progress}%` }} /></div></>)}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-md-outline">Top {topK} 稳定性</span>
-          <button onClick={handleTogglePause} className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${paused ? "bg-md-primary-container text-md-on-primary-container" : "text-md-on-surface-variant hover:bg-md-surface-container-highest"}`} title={paused ? "继续" : "暂停"}>
+          <button onClick={handleTogglePause} className={`chrome-icon-button ${paused ? "bg-md-primary-container text-md-on-primary-container" : ""}`} title={paused ? "继续" : "暂停"}>
             {paused ? <Play size={18} /> : <Pause size={18} />}
           </button>
-          <button onClick={handleEnd} className="w-9 h-9 rounded-full flex items-center justify-center text-md-on-surface-variant hover:bg-md-surface-container-highest transition-colors" title="结束比赛">
+          <button onClick={handleEnd} className="chrome-icon-button" title="结束比赛">
             <Flag size={18} />
           </button>
+        </div>
         </div>
       </div>
 
@@ -176,43 +179,43 @@ export function CompetitionPlayPage() {
           <div className="text-center space-y-4">
             <Pause size={48} className="mx-auto text-md-outline" />
             <p className="text-md-on-surface-variant">比赛已暂停</p>
-            <button onClick={handleTogglePause} className="px-5 py-2.5 rounded-2xl text-sm font-medium text-md-on-primary bg-md-primary hover:brightness-110 transition-all">继续比赛</button>
+            <button onClick={handleTogglePause} className="primary-action">继续比赛</button>
           </div>
         </div>
       ) : currentPair ? (
-        <div className="flex-1 flex min-h-0">
-          <div className="flex-1 border-r border-md-outline-variant bg-md-surface-container-lowest/50 flex items-center justify-center min-w-0">{renderItem(currentPair.left)}</div>
-          <div className="flex flex-col items-center justify-center px-2 shrink-0 w-16"><span className="text-xs font-bold text-md-outline uppercase">VS</span></div>
-          <div className="flex-1 border-l border-md-outline-variant bg-md-surface-container-lowest/50 flex items-center justify-center min-w-0">{renderItem(currentPair.right)}</div>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 lg:flex-row">
+          <div className="surface-card flex min-h-[220px] min-w-0 flex-1 items-center justify-center overflow-hidden">{renderItem(currentPair.left)}</div>
+          <div className="flex shrink-0 items-center justify-center lg:w-16"><span className="rounded-full border border-md-outline-variant bg-md-surface-container px-3 py-2 text-xs font-bold text-md-outline uppercase shadow-sm">VS</span></div>
+          <div className="surface-card flex min-h-[220px] min-w-0 flex-1 items-center justify-center overflow-hidden">{renderItem(currentPair.right)}</div>
         </div>
       ) : (
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center space-y-4">
             <Flag size={48} className="mx-auto text-md-outline" />
             <p className="text-md-on-surface-variant">所有组合已比较完毕</p>
-            <button onClick={handleEnd} className="px-5 py-2.5 rounded-2xl text-sm font-medium text-md-on-primary bg-md-primary hover:brightness-110 transition-all">结束比赛并查看结果</button>
+            <button onClick={handleEnd} className="primary-action">结束比赛并查看结果</button>
           </div>
         </div>
       )}
 
-      <div className="bg-md-surface-container-lowest border-t border-md-outline-variant px-4 py-4 shrink-0">
-        <div className="flex items-center justify-center gap-2">
+      <div className="shrink-0 border-t border-md-outline-variant bg-md-surface-container-lowest/80 px-4 py-4 backdrop-blur-xl">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <button onClick={() => handleResult("left_win")} disabled={paused || !currentPair}
-            className="flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-medium text-md-on-primary bg-md-primary hover:shadow-md hover:brightness-110 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200">
+            className="primary-action disabled:opacity-30">
             <ChevronLeft size={18} /> 左边更好 (A)
           </button>
           {competition.settings.allowDraw && (
             <button onClick={() => handleResult("draw")} disabled={paused || !currentPair}
-              className="px-4 py-3 rounded-2xl text-sm font-medium text-md-on-surface-variant hover:bg-md-surface-container-highest disabled:opacity-30 disabled:cursor-not-allowed transition-all">差不多 (S)</button>
+              className="secondary-action disabled:opacity-30">差不多 (S)</button>
           )}
           {competition.settings.allowBothBad && (
             <button onClick={() => handleResult("both_bad")} disabled={paused || !currentPair}
-              className="px-4 py-3 rounded-2xl text-sm font-medium text-md-on-surface-variant hover:bg-md-surface-container-highest disabled:opacity-30 disabled:cursor-not-allowed transition-all">都不好 (X)</button>
+              className="secondary-action disabled:opacity-30">都不好 (X)</button>
           )}
           <button onClick={() => handleResult("skip")} disabled={paused || !currentPair}
-            className="px-4 py-3 rounded-2xl text-sm font-medium text-md-on-surface-variant hover:bg-md-surface-container-highest disabled:opacity-30 disabled:cursor-not-allowed transition-all">跳过 (空格)</button>
+            className="secondary-action disabled:opacity-30">跳过 (空格)</button>
           <button onClick={() => handleResult("right_win")} disabled={paused || !currentPair}
-            className="flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-medium text-md-on-primary bg-md-primary hover:shadow-md hover:brightness-110 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200">
+            className="primary-action disabled:opacity-30">
             右边更好 (D) <ChevronRight size={18} />
           </button>
         </div>

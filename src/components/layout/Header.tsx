@@ -1,5 +1,6 @@
 import { useNavigation } from "../../stores/navigationStore";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, DatabaseZap, Sparkles } from "lucide-react";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Header() {
   const { page, goBack, canGoBack } = useNavigation();
@@ -17,18 +18,36 @@ export function Header() {
   };
 
   return (
-    <header className="h-14 bg-md-surface-container-lowest border-b border-md-outline-variant flex items-center px-4 shrink-0">
-      {canGoBack() && (
-        <button
-          onClick={goBack}
-          className="w-8 h-8 flex items-center justify-center rounded-full text-md-on-surface-variant hover:bg-md-surface-container-highest transition-colors mr-2"
-        >
-          <ChevronLeft size={20} />
+    <header className="chrome-header shrink-0">
+      <div className="flex min-w-0 items-center gap-3">
+        {canGoBack() && (
+          <button
+            onClick={goBack}
+            className="chrome-icon-button"
+            title="返回"
+            aria-label="返回"
+          >
+            <ChevronLeft size={20} />
+          </button>
+        )}
+        <div className="min-w-0">
+          <h1 className="text-md-on-surface text-base font-semibold">
+            {titleMap[page.route] || ""}
+          </h1>
+          <p className="hidden text-xs text-md-on-surface-variant sm:block">本地优先的 pairwise decision workspace</p>
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <div className="hidden items-center gap-2 rounded-full border border-md-outline-variant bg-md-surface-container-low px-3 py-2 text-xs text-md-on-surface-variant shadow-sm lg:flex">
+          <DatabaseZap size={14} className="text-google-green" />
+          <span>Local decision workspace</span>
+        </div>
+        <button className="chrome-ai-button" title="智能工作台" aria-label="智能工作台">
+          <Sparkles size={16} />
+          <span className="hidden sm:inline">Studio</span>
         </button>
-      )}
-      <h1 className="text-md-on-surface text-lg font-medium" style={{ fontFamily: "'Google Sans', sans-serif" }}>
-        {titleMap[page.route] || ""}
-      </h1>
+        <ThemeToggle />
+      </div>
     </header>
   );
 }

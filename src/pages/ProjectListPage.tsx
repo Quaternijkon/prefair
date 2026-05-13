@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+﻿import { useEffect, useState, useRef } from "react";
 import { useProjectStore } from "../stores/projectStore";
 import { useNavigation } from "../stores/navigationStore";
 import { createProject, deleteProject, getProject, setProjectExportedAt } from "../db/repositories/projectRepository";
@@ -12,7 +12,7 @@ import { importProject } from "../logic/export/importProject";
 import { seedDemoProject } from "../logic/seed";
 import type { ItemType } from "../types/project";
 import { formatDate } from "../utils/date";
-import { Plus, FileUp, FileDown, Trash2, FolderOpen, AlertTriangle, Database } from "lucide-react";
+import { Plus, FileUp, FileDown, Trash2, FolderOpen, AlertTriangle, Database, Sparkles, GitCompareArrows, ShieldCheck } from "lucide-react";
 
 export function ProjectListPage() {
   const { projects, loadProjects, addProject, removeProject } = useProjectStore();
@@ -69,34 +69,63 @@ export function ProjectListPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-medium text-md-on-surface" style={{ fontFamily: "'Google Sans', sans-serif" }}>项目列表</h1>
-          <p className="text-sm text-md-on-surface-variant mt-1">管理您的成对比较项目</p>
+    <div className="mx-auto max-w-6xl space-y-6 animate-fade-in">
+      <div className="hero-panel p-6 md:p-8">
+        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-md-outline-variant bg-md-surface-container-low px-3 py-1.5 text-xs font-semibold text-md-on-surface-variant">
+              <Sparkles size={14} className="text-google-blue" />
+              Google-color decision workspace
+            </div>
+            <h1 className="text-4xl font-semibold text-md-on-surface md:text-5xl">Pairwise Studio</h1>
+            <p className="mt-3 max-w-xl text-base leading-7 text-md-on-surface-variant">
+              像 ChatGPT 一样安静专注，像 Google 一样清爽可信。导入候选项，用成对比较快速得到可解释的排序和报告。
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <button onClick={handleImport} className="secondary-action">
+              <FileUp size={18} /> 导入项目
+            </button>
+            <button onClick={() => setShowForm(true)} className="primary-action">
+              <Plus size={18} /> 新建项目
+            </button>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <button onClick={handleImport} className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium text-md-on-tertiary-container bg-md-tertiary-container hover:brightness-110 transition-all duration-200">
-            <FileUp size={18} /> 导入
-          </button>
-          <button onClick={() => setShowForm(true)} className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium text-md-on-primary bg-md-primary hover:shadow-md hover:brightness-110 transition-all duration-200">
-            <Plus size={18} /> 新建项目
-          </button>
+        <div className="relative z-10 mt-7 grid gap-3 md:grid-cols-3">
+          <div className="surface-card p-4">
+            <GitCompareArrows size={18} className="mb-2 text-google-blue" />
+            <p className="text-sm font-semibold text-md-on-surface">Pairwise</p>
+            <p className="text-xs text-md-on-surface-variant">降低复杂选择的认知负担</p>
+          </div>
+          <div className="surface-card p-4">
+            <Database size={18} className="mb-2 text-google-green" />
+            <p className="text-sm font-semibold text-md-on-surface">Local-first</p>
+            <p className="text-xs text-md-on-surface-variant">IndexedDB 本地保存，导入导出可控</p>
+          </div>
+          <div className="surface-card p-4">
+            <ShieldCheck size={18} className="mb-2 text-google-yellow" />
+            <p className="text-sm font-semibold text-md-on-surface">Explainable</p>
+            <p className="text-xs text-md-on-surface-variant">排名、可信度和洞察一起交付</p>
+          </div>
         </div>
       </div>
 
       {showForm && (
-        <div className="bg-md-surface-container-high rounded-3xl p-6 space-y-4 animate-slide-up shadow-sm">
-          <h2 className="text-lg font-medium text-md-on-surface">创建项目</h2>
+        <div className="surface-card animate-slide-up space-y-4 p-6">
+          <div>
+            <h2 className="text-xl font-semibold text-md-on-surface">创建项目</h2>
+            <p className="text-sm text-md-on-surface-variant">先选择候选项类型，之后同一项目内保持同类比较。</p>
+          </div>
+          <div className="google-rail" />
           <div>
             <label className="block text-xs font-medium text-md-on-surface-variant mb-1.5">项目名称</label>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="输入项目名称"
-              className="w-full px-4 py-2.5 bg-md-surface-container-highest border border-md-outline-variant rounded-2xl text-sm text-md-on-surface placeholder:text-md-outline focus:outline-none focus:border-md-primary transition-colors" autoFocus />
+              className="w-full rounded-lg border border-md-outline-variant bg-md-surface-container px-4 py-3 text-sm text-md-on-surface placeholder:text-md-outline outline-none transition focus:border-md-primary focus:ring-4 focus:ring-md-primary/10" autoFocus />
           </div>
           <div>
             <label className="block text-xs font-medium text-md-on-surface-variant mb-1.5">项目描述（可选）</label>
             <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="简短描述项目目的"
-              className="w-full px-4 py-2.5 bg-md-surface-container-highest border border-md-outline-variant rounded-2xl text-sm text-md-on-surface placeholder:text-md-outline focus:outline-none focus:border-md-primary transition-colors" />
+              className="w-full rounded-lg border border-md-outline-variant bg-md-surface-container px-4 py-3 text-sm text-md-on-surface placeholder:text-md-outline outline-none transition focus:border-md-primary focus:ring-4 focus:ring-md-primary/10" />
           </div>
           <div className="flex gap-4">
             <label className="flex items-center gap-2 text-sm text-md-on-surface cursor-pointer">
@@ -107,47 +136,48 @@ export function ProjectListPage() {
             </label>
           </div>
           <div className="flex gap-2 justify-end pt-2">
-            <button onClick={() => setShowForm(false)} className="px-5 py-2.5 rounded-2xl text-sm font-medium text-md-primary hover:bg-md-primary-container/20 transition-colors">取消</button>
-            <button onClick={handleCreate} disabled={!name.trim()} className="px-5 py-2.5 rounded-2xl text-sm font-medium text-md-on-primary bg-md-primary hover:shadow-md hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all">创建项目</button>
+            <button onClick={() => setShowForm(false)} className="secondary-action">取消</button>
+            <button onClick={handleCreate} disabled={!name.trim()} className="primary-action disabled:opacity-40">创建项目</button>
           </div>
         </div>
       )}
 
       {projects.length === 0 ? (
-        <div className="text-center py-24 bg-md-surface-container-low rounded-3xl">
-          <FolderOpen size={56} className="mx-auto text-md-outline mb-4" />
-          <p className="text-md-on-surface-variant text-base mb-1">暂无项目</p>
-          <p className="text-md-outline text-sm mb-6">创建新项目或加载示例项目开始体验</p>
+        <div className="surface-card py-20 text-center">
+          <FolderOpen size={56} className="mx-auto mb-4 text-md-outline" />
+          <p className="text-lg font-semibold text-md-on-surface">暂无项目</p>
+          <p className="mx-auto mt-2 max-w-md text-sm text-md-on-surface-variant">创建一个图片或文本项目，或者加载示例项目先体验完整流程。</p>
           <div className="flex justify-center gap-3">
-            <button onClick={() => setShowForm(true)} className="px-5 py-2.5 rounded-2xl text-sm font-medium text-md-on-primary bg-md-primary hover:shadow-md transition-all">创建项目</button>
-            <button onClick={handleSeedDemo} disabled={seeding} className="px-5 py-2.5 rounded-2xl text-sm font-medium text-md-on-secondary-container bg-md-secondary-container hover:brightness-110 transition-all flex items-center gap-2 disabled:opacity-50">
+            <button onClick={() => setShowForm(true)} className="primary-action">创建项目</button>
+            <button onClick={handleSeedDemo} disabled={seeding} className="secondary-action disabled:opacity-50">
               <Database size={18} /> {seeding ? "创建中..." : "加载示例项目"}
             </button>
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid gap-4 lg:grid-cols-2">
           {projects.map((project) => (
             <button key={project.id} onClick={() => navigate({ route: "project-overview", projectId: project.id })}
-              className="w-full text-left bg-md-surface-container-low hover:bg-md-surface-container-high rounded-3xl p-5 transition-all duration-200 border border-transparent hover:border-md-outline-variant">
+              className="surface-card surface-card-hover w-full p-5 text-left">
+              <div className="google-rail mb-4" />
               <div className="flex items-start justify-between">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-3 mb-1">
-                    <div className="w-10 h-10 rounded-2xl bg-md-primary-container flex items-center justify-center shrink-0">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-md-primary-container shadow-sm">
                       <span className="text-md-on-primary-container text-sm font-bold">{project.name[0]}</span>
                     </div>
-                    <h3 className="font-medium text-md-on-surface truncate">{project.name}</h3>
+                    <h3 className="truncate text-lg font-semibold text-md-on-surface">{project.name}</h3>
                   </div>
                   {project.description && <p className="text-xs text-md-on-surface-variant mt-1 ml-[52px] truncate">{project.description}</p>}
                   <div className="flex gap-3 mt-2 ml-[52px] text-xs">
-                    <span className="px-2 py-0.5 bg-md-secondary-container text-md-on-secondary-container rounded-full font-medium">{project.itemType === "image" ? "图片" : "文本"}</span>
+                    <span className="accent-chip">{project.itemType === "image" ? "图片" : "文本"}</span>
                     <span className="text-md-outline">创建于 {formatDate(project.createdAt)}</span>
                     {!project.lastExportedAt && <span className="flex items-center gap-1 text-md-warning"><AlertTriangle size={12} />未备份</span>}
                   </div>
                 </div>
                 <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                  <button onClick={() => handleExport(project.id)} className="w-9 h-9 flex items-center justify-center rounded-full text-md-on-surface-variant hover:bg-md-surface-container-highest transition-colors" title="导出"><FileDown size={18} /></button>
-                  <button onClick={() => setDeleteTarget(project.id)} className="w-9 h-9 flex items-center justify-center rounded-full text-md-on-surface-variant hover:bg-md-error-container hover:text-md-on-error-container transition-colors" title="删除"><Trash2 size={18} /></button>
+                  <button onClick={() => handleExport(project.id)} className="chrome-icon-button" title="导出"><FileDown size={18} /></button>
+                  <button onClick={() => setDeleteTarget(project.id)} className="chrome-icon-button hover:text-md-error" title="删除"><Trash2 size={18} /></button>
                 </div>
               </div>
             </button>
@@ -157,12 +187,12 @@ export function ProjectListPage() {
 
       {deleteTarget && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 animate-fade-in">
-          <div className="bg-md-surface-container-high rounded-3xl p-6 max-w-sm w-full mx-4 space-y-5 shadow-lg">
+          <div className="surface-card mx-4 w-full max-w-sm space-y-5 p-6">
             <h3 className="text-lg font-medium text-md-on-surface">确认删除？</h3>
             <p className="text-sm text-md-on-surface-variant">此操作将永久删除该项目及其所有关联数据（数据集、比赛、报告），无法撤销。</p>
             <div className="flex gap-2 justify-end">
-              <button onClick={() => setDeleteTarget(null)} className="px-5 py-2.5 rounded-2xl text-sm font-medium text-md-primary hover:bg-md-primary-container/20 transition-colors">取消</button>
-              <button onClick={() => handleDelete(deleteTarget)} className="px-5 py-2.5 rounded-2xl text-sm font-medium text-md-on-error bg-md-error hover:brightness-110 transition-all">删除</button>
+              <button onClick={() => setDeleteTarget(null)} className="secondary-action">取消</button>
+              <button onClick={() => handleDelete(deleteTarget)} className="danger-action">删除</button>
             </div>
           </div>
         </div>

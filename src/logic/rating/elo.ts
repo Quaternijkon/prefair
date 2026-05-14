@@ -38,7 +38,7 @@ export function computeRatings(
     const right = states.get(comp.rightItemId);
     if (!left || !right) continue;
 
-    if (comp.result === "skip") {
+    if (comp.result === "skip" || comp.result === "unsure") {
       left.skips++;
       right.skips++;
       continue;

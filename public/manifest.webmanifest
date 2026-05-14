@@ -1,0 +1,18 @@
+{
+  "name": "Pairwise Studio",
+  "short_name": "Pairwise",
+  "description": "Offline local-first decision workspace for pairwise comparison and choice paralysis.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f7f9fc",
+  "theme_color": "#4285f4",
+  "icons": [
+    {
+      "src": "pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

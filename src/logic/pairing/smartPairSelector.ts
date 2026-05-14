@@ -43,7 +43,7 @@ export function selectNextPair(
 
   for (let i = 0; i < comparisons.length; i++) {
     const comp = comparisons[i];
-    if (comp.result !== "skip") {
+    if (comp.result !== "skip" && comp.result !== "unsure") {
       matchCounts.set(comp.leftItemId, (matchCounts.get(comp.leftItemId) || 0) + 1);
       matchCounts.set(comp.rightItemId, (matchCounts.get(comp.rightItemId) || 0) + 1);
     }
@@ -189,7 +189,7 @@ function buildMatchCounts(comparisons: Comparison[]): Map<string, number> {
   const matchCounts = new Map<string, number>();
 
   for (const comp of comparisons) {
-    if (comp.result === "skip") continue;
+    if (comp.result === "skip" || comp.result === "unsure") continue;
     matchCounts.set(comp.leftItemId, (matchCounts.get(comp.leftItemId) || 0) + 1);
     matchCounts.set(comp.rightItemId, (matchCounts.get(comp.rightItemId) || 0) + 1);
   }

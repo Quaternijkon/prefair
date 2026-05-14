@@ -8,6 +8,12 @@ export async function createItem(data: {
   type: "image" | "text";
   name: string;
   content?: string;
+  url?: string;
+  priceNote?: string;
+  pros?: string;
+  cons?: string;
+  doubts?: string;
+  fieldValues?: Record<string, string>;
   fileName?: string;
   fileSize?: number;
   mimeType?: string;
@@ -23,6 +29,12 @@ export async function createItem(data: {
     type: data.type,
     name: data.name,
     content: data.content,
+    url: data.url,
+    priceNote: data.priceNote,
+    pros: data.pros,
+    cons: data.cons,
+    doubts: data.doubts,
+    fieldValues: data.fieldValues,
     fileName: data.fileName,
     fileSize: data.fileSize,
     mimeType: data.mimeType,
@@ -58,7 +70,12 @@ export async function getItemsByProject(
 
 export async function updateItem(
   id: string,
-  data: Partial<Pick<DatasetItem, "name" | "tags" | "content" | "source">>
+  data: Partial<
+    Pick<
+      DatasetItem,
+      "name" | "tags" | "content" | "source" | "url" | "priceNote" | "pros" | "cons" | "doubts" | "fieldValues"
+    >
+  >
 ): Promise<void> {
   await db.items.update(id, { ...data, updatedAt: now() });
 }

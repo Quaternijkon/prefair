@@ -6,6 +6,14 @@ import type { Competition } from "../../types/competition";
 import type { Comparison } from "../../types/comparison";
 import type { CompetitionReport } from "../../types/report";
 import type { ExportManifest } from "../../types/asset";
+import type {
+  ComparisonNote,
+  DecisionBrief,
+  DecisionCriterion,
+  DecisionJournalEntry,
+  DecisionTemplate,
+  OptionReviewState,
+} from "../../types/decision";
 import { generateId } from "../../utils/id";
 import { db } from "../../db/db";
 
@@ -36,6 +44,7 @@ export async function importProject(file: File): Promise<ImportedData> {
     id: newProjectId,
     createdAt: oldProject.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
+    schemaVersion: Math.max(oldProject.schemaVersion || 1, 2),
     lastExportedAt: undefined,
   };
 
@@ -88,13 +97,99 @@ export async function importProject(file: File): Promise<ImportedData> {
   if (comparsFile) {
     const oldCompars: Comparison[] = JSON.parse(await comparsFile.async("string"));
     for (const old of oldCompars) {
+      const newComparisonId = generateId();
+      idMap.set(old.id, newComparisonId);
       comparisons.push({
         ...old,
-        id: generateId(),
+        id: newComparisonId,
         projectId: newProjectId,
         competitionId: idMap.get(old.competitionId) || old.competitionId,
         leftItemId: idMap.get(old.leftItemId) || old.leftItemId,
         rightItemId: idMap.get(old.rightItemId) || old.rightItemId,
+      });
+    }
+  }
+
+  const decisionBriefsFile = zip.file("decision-briefs.json");
+  const decisionBriefs: DecisionBrief[] = [];
+  if (decisionBriefsFile) {
+    const oldBriefs: DecisionBrief[] = JSON.parse(await decisionBriefsFile.async("string"));
+    for (const oldBrief of oldBriefs) {
+      const newBriefId = generateId();
+      idMap.set(oldBrief.id, newBriefId);
+      decisionBriefs.push({
+        ...oldBrief,
+        id: newBriefId,
+        projectId: newProjectId,
+      });
+    }
+  }
+
+  const decisionCriteriaFile = zip.file("decision-criteria.json");
+  const decisionCriteria: DecisionCriterion[] = [];
+  if (decisionCriteriaFile) {
+    const oldCriteria: DecisionCriterion[] = JSON.parse(await decisionCriteriaFile.async("string"));
+    for (const oldCriterion of oldCriteria) {
+      decisionCriteria.push({
+        ...oldCriterion,
+        id: generateId(),
+        projectId: newProjectId,
+        briefId: oldCriterion.briefId ? idMap.get(oldCriterion.briefId) || oldCriterion.briefId : undefined,
+      });
+    }
+  }
+
+  const decisionTemplatesFile = zip.file("decision-templates.json");
+  const decisionTemplates: DecisionTemplate[] = [];
+  if (decisionTemplatesFile) {
+    const oldTemplates: DecisionTemplate[] = JSON.parse(await decisionTemplatesFile.async("string"));
+    decisionTemplates.push(...oldTemplates.filter((template) => !template.builtIn));
+  }
+
+  const optionReviewStatesFile = zip.file("option-review-states.json");
+  const optionReviewStates: OptionReviewState[] = [];
+  if (optionReviewStatesFile) {
+    const oldStates: OptionReviewState[] = JSON.parse(await optionReviewStatesFile.async("string"));
+    for (const oldState of oldStates) {
+      const newItemId = idMap.get(oldState.itemId);
+      if (!newItemId) continue;
+      optionReviewStates.push({
+        ...oldState,
+        projectId: newProjectId,
+        itemId: newItemId,
+      });
+    }
+  }
+
+  const comparisonNotesFile = zip.file("comparison-notes.json");
+  const comparisonNotes: ComparisonNote[] = [];
+  if (comparisonNotesFile) {
+    const oldNotes: ComparisonNote[] = JSON.parse(await comparisonNotesFile.async("string"));
+    for (const oldNote of oldNotes) {
+      const newComparisonId = idMap.get(oldNote.comparisonId);
+      const newCompetitionId = idMap.get(oldNote.competitionId);
+      if (!newComparisonId || !newCompetitionId) continue;
+      comparisonNotes.push({
+        ...oldNote,
+        id: generateId(),
+        projectId: newProjectId,
+        comparisonId: newComparisonId,
+        competitionId: newCompetitionId,
+      });
+    }
+  }
+
+  const decisionJournalFile = zip.file("decision-journal.json");
+  const decisionJournalEntries: DecisionJournalEntry[] = [];
+  if (decisionJournalFile) {
+    const oldEntries: DecisionJournalEntry[] = JSON.parse(await decisionJournalFile.async("string"));
+    for (const oldEntry of oldEntries) {
+      decisionJournalEntries.push({
+        ...oldEntry,
+        id: generateId(),
+        projectId: newProjectId,
+        briefId: oldEntry.briefId ? idMap.get(oldEntry.briefId) || oldEntry.briefId : undefined,
+        selectedItemIds: oldEntry.selectedItemIds.map((itemId) => idMap.get(itemId) || itemId),
       });
     }
   }
@@ -150,6 +245,12 @@ export async function importProject(file: File): Promise<ImportedData> {
   if (competitions.length > 0) await db.competitions.bulkAdd(competitions);
   if (comparisons.length > 0) await db.comparisons.bulkAdd(comparisons);
   if (reports.length > 0) await db.reports.bulkAdd(reports);
+  if (decisionBriefs.length > 0) await db.decisionBriefs.bulkAdd(decisionBriefs);
+  if (decisionCriteria.length > 0) await db.decisionCriteria.bulkAdd(decisionCriteria);
+  if (decisionTemplates.length > 0) await db.decisionTemplates.bulkPut(decisionTemplates);
+  if (optionReviewStates.length > 0) await db.optionReviewStates.bulkPut(optionReviewStates);
+  if (comparisonNotes.length > 0) await db.comparisonNotes.bulkAdd(comparisonNotes);
+  if (decisionJournalEntries.length > 0) await db.decisionJournalEntries.bulkAdd(decisionJournalEntries);
 
   return { project };
 }

@@ -1,12 +1,23 @@
 import { useNavigation, type Page } from "../../stores/navigationStore";
-import { BarChart3, GitCompareArrows, Layers, Settings, Sparkles } from "lucide-react";
+import {
+  Archive,
+  BookTemplate,
+  Database,
+  Layers,
+  Settings,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
+
+const navItems: Array<{ label: string; page: Page; icon: LucideIcon }> = [
+  { label: "决策", page: { route: "project-list" }, icon: Layers },
+  { label: "模板", page: { route: "template-library" }, icon: BookTemplate },
+  { label: "日志", page: { route: "decision-journal" }, icon: Archive },
+  { label: "备份", page: { route: "backup-center" }, icon: Database },
+];
 
 export function Sidebar() {
   const { page, navigate } = useNavigation();
-
-  const navItems = [
-    { label: "项目", route: "project-list" as const, icon: Layers },
-  ];
 
   return (
     <aside className="chrome-sidebar">
@@ -23,7 +34,7 @@ export function Sidebar() {
           </div>
           <div className="min-w-0">
             <span className="block truncate text-sm font-semibold text-md-on-surface">Pairwise Studio</span>
-            <span className="block text-[11px] text-md-on-surface-variant">Rank with clarity</span>
+            <span className="block text-[11px] text-md-on-surface-variant">Local decision workspace</span>
           </div>
         </button>
       </div>
@@ -31,31 +42,25 @@ export function Sidebar() {
       <div className="mx-4 mb-4 rounded-lg border border-md-outline-variant bg-md-surface-container-low p-3 shadow-sm">
         <div className="mb-3 flex items-center gap-2 text-xs font-medium text-md-on-surface">
           <Sparkles size={14} className="text-md-primary" />
-          Decision engine
+          Choice OS
         </div>
-        <div className="grid grid-cols-2 gap-2 text-center">
-          <div className="rounded-lg bg-md-surface-container px-2 py-2">
-            <GitCompareArrows size={14} className="mx-auto mb-1 text-google-blue" />
-            <span className="text-[10px] text-md-on-surface-variant">Pairwise</span>
-          </div>
-          <div className="rounded-lg bg-md-surface-container px-2 py-2">
-            <BarChart3 size={14} className="mx-auto mb-1 text-google-green" />
-            <span className="text-[10px] text-md-on-surface-variant">Reports</span>
-          </div>
+        <div className="grid grid-cols-4 gap-1.5">
+          <span className="h-2 rounded-full bg-google-blue" />
+          <span className="h-2 rounded-full bg-google-red" />
+          <span className="h-2 rounded-full bg-google-yellow" />
+          <span className="h-2 rounded-full bg-google-green" />
         </div>
       </div>
 
-      <nav className="flex-1 px-3 py-2 space-y-1">
-        {navItems.map(({ label, route, icon: Icon }) => {
-          const active = page.route === route;
+      <nav className="flex-1 space-y-1 px-3 py-2">
+        {navItems.map(({ label, page: targetPage, icon: Icon }) => {
+          const active = page.route === targetPage.route;
           return (
             <button
-              key={route}
-              onClick={() => navigate({ route } as Page)}
+              key={targetPage.route}
+              onClick={() => navigate(targetPage)}
               className={`nav-pill ${
-                active
-                  ? "nav-pill-active"
-                  : "text-md-on-surface-variant hover:bg-md-surface-container-high"
+                active ? "nav-pill-active" : "text-md-on-surface-variant hover:bg-md-surface-container-high"
               }`}
             >
               <Icon size={20} />

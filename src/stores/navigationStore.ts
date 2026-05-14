@@ -2,8 +2,15 @@ import { create } from "zustand";
 
 export type Page =
   | { route: "project-list" }
+  | { route: "decision-setup"; templateId?: string }
   | { route: "project-overview"; projectId: string }
   | { route: "dataset"; projectId: string }
+  | { route: "option-board"; projectId: string }
+  | { route: "criteria-lab"; projectId: string }
+  | { route: "decision-funnel"; projectId: string }
+  | { route: "decision-journal"; projectId?: string }
+  | { route: "template-library" }
+  | { route: "backup-center" }
   | { route: "competition-list"; projectId: string }
   | { route: "competition-create"; projectId: string }
   | { route: "competition-play"; projectId: string; competitionId: string }

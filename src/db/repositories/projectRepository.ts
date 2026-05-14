@@ -15,7 +15,7 @@ export async function createProject(data: {
     itemType: data.itemType,
     createdAt: now(),
     updatedAt: now(),
-    schemaVersion: 1,
+    schemaVersion: 2,
   };
   await db.projects.add(project);
   return project;
@@ -45,6 +45,11 @@ export async function deleteProject(id: string): Promise<void> {
   if (!project) return;
   await db.items.where("projectId").equals(id).delete();
   await db.assets.where("projectId").equals(id).delete();
+  await db.decisionBriefs.where("projectId").equals(id).delete();
+  await db.decisionCriteria.where("projectId").equals(id).delete();
+  await db.optionReviewStates.where("projectId").equals(id).delete();
+  await db.comparisonNotes.where("projectId").equals(id).delete();
+  await db.decisionJournalEntries.where("projectId").equals(id).delete();
   const competitions = await db.competitions.where("projectId").equals(id).toArray();
   for (const c of competitions) {
     await db.comparisons.where("competitionId").equals(c.id).delete();

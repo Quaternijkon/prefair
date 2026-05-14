@@ -14,7 +14,10 @@ export function computeConfidence(
   context: ConfidenceContext = {}
 ): RatingSnapshot[] {
   const validComparisonCount = Array.isArray(comparisons)
-    ? comparisons.filter((comparison) => comparison && (comparison as { result?: string }).result !== "skip").length
+    ? comparisons.filter((comparison) => {
+        const result = (comparison as { result?: string }).result;
+        return comparison && result !== "skip" && result !== "unsure";
+      }).length
     : 0;
   const participantCount = Math.max(participantIds.length, 1);
   const targetTopK = context.targetTopK && context.targetTopK > 0

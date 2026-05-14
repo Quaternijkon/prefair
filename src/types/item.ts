@@ -7,6 +7,12 @@ export interface DatasetItem {
 
   name: string;
   content?: string;
+  url?: string;
+  priceNote?: string;
+  pros?: string;
+  cons?: string;
+  doubts?: string;
+  fieldValues?: Record<string, string>;
 
   fileName?: string;
   fileSize?: number;

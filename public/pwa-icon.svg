@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Pairwise Studio">
+  <rect width="512" height="512" rx="96" fill="#f7f9fc"/>
+  <rect x="102" y="118" width="132" height="132" rx="38" fill="#4285f4"/>
+  <rect x="278" y="118" width="132" height="132" rx="38" fill="#ea4335"/>
+  <rect x="102" y="294" width="132" height="132" rx="38" fill="#fbbc05"/>
+  <rect x="278" y="294" width="132" height="132" rx="38" fill="#34a853"/>
+  <path d="M182 184h148M256 184v144" stroke="#fff" stroke-width="28" stroke-linecap="round"/>
+</svg>

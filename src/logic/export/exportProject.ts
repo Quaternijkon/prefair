@@ -6,6 +6,14 @@ import type { Competition } from "../../types/competition";
 import type { Comparison } from "../../types/comparison";
 import type { CompetitionReport } from "../../types/report";
 import type { ExportManifest } from "../../types/asset";
+import type {
+  ComparisonNote,
+  DecisionBrief,
+  DecisionCriterion,
+  DecisionJournalEntry,
+  DecisionTemplate,
+  OptionReviewState,
+} from "../../types/decision";
 import { now } from "../../utils/date";
 import { sanitizeFileName } from "../../utils/file";
 import { saveAs } from "file-saver";
@@ -17,6 +25,12 @@ export async function exportProject(data: {
   competitions: Competition[];
   comparisons: Comparison[];
   reports: CompetitionReport[];
+  decisionBriefs?: DecisionBrief[];
+  decisionCriteria?: DecisionCriterion[];
+  decisionTemplates?: DecisionTemplate[];
+  optionReviewStates?: OptionReviewState[];
+  comparisonNotes?: ComparisonNote[];
+  decisionJournalEntries?: DecisionJournalEntry[];
 }): Promise<void> {
   const zip = new JSZip();
 
@@ -35,6 +49,12 @@ export async function exportProject(data: {
   zip.file("competitions.json", JSON.stringify(data.competitions, null, 2));
   zip.file("comparisons.json", JSON.stringify(data.comparisons, null, 2));
   zip.file("reports.json", JSON.stringify(data.reports, null, 2));
+  zip.file("decision-briefs.json", JSON.stringify(data.decisionBriefs || [], null, 2));
+  zip.file("decision-criteria.json", JSON.stringify(data.decisionCriteria || [], null, 2));
+  zip.file("decision-templates.json", JSON.stringify(data.decisionTemplates || [], null, 2));
+  zip.file("option-review-states.json", JSON.stringify(data.optionReviewStates || [], null, 2));
+  zip.file("comparison-notes.json", JSON.stringify(data.comparisonNotes || [], null, 2));
+  zip.file("decision-journal.json", JSON.stringify(data.decisionJournalEntries || [], null, 2));
 
   const assetsFolder = zip.folder("assets");
   if (assetsFolder) {

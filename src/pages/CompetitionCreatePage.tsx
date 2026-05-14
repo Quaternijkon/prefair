@@ -3,6 +3,7 @@ import { useNavigation } from "../stores/navigationStore";
 import { getProject } from "../db/repositories/projectRepository";
 import { getItemsByProject } from "../db/repositories/itemRepository";
 import { createCompetition } from "../db/repositories/competitionRepository";
+import { getOptionReviewStateMap } from "../db/repositories/decisionRepository";
 import type { Project } from "../types/project";
 import type { DatasetItem } from "../types/item";
 import type { CompetitionMode, ParticipantSnapshot } from "../types/competition";
@@ -48,7 +49,12 @@ export function CompetitionCreatePage() {
       setProject(p || null);
       const allItems = await getItemsByProject(projectId);
       setItems(allItems);
-      setSelectedIds(new Set(allItems.map((i) => i.id)));
+      const reviewStates = await getOptionReviewStateMap(projectId);
+      const shortlisted = allItems.filter((item) => {
+        const stage = reviewStates.get(item.id)?.stage || "inbox";
+        return stage === "keep" || stage === "maybe" || stage === "finalist" || stage === "winner";
+      });
+      setSelectedIds(new Set((shortlisted.length >= 2 ? shortlisted : allItems).map((i) => i.id)));
       const preset = getCompetitionModePreset("smart_sampling", allItems.length);
       setMode("smart_sampling");
       setMaxComparisons(preset.maxComparisons);

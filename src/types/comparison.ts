@@ -1,4 +1,4 @@
-export type ComparisonResult = "left_win" | "right_win" | "draw" | "both_bad" | "skip";
+export type ComparisonResult = "left_win" | "right_win" | "draw" | "both_bad" | "skip" | "unsure";
 
 export interface Comparison {
   id: string;

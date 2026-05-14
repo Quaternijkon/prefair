@@ -41,6 +41,10 @@ vi.mock("../db/repositories/competitionRepository", () => ({
   createCompetition: vi.fn(),
 }));
 
+vi.mock("../db/repositories/decisionRepository", () => ({
+  getOptionReviewStateMap: vi.fn(async () => new Map()),
+}));
+
 describe("CompetitionCreatePage", () => {
   it("shows competition modes as visual choice cards", async () => {
     useNavigation.setState({

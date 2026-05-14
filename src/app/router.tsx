@@ -1,7 +1,13 @@
 import { useNavigation } from "../stores/navigationStore";
 import { ProjectListPage } from "../pages/ProjectListPage";
+import { DecisionSetupPage } from "../pages/DecisionSetupPage";
 import { ProjectOverviewPage } from "../pages/ProjectOverviewPage";
-import { DatasetPage } from "../pages/DatasetPage";
+import { OptionBoardPage } from "../pages/OptionBoardPage";
+import { CriteriaLabPage } from "../pages/CriteriaLabPage";
+import { DecisionFunnelPage } from "../pages/DecisionFunnelPage";
+import { DecisionJournalPage } from "../pages/DecisionJournalPage";
+import { TemplateLibraryPage } from "../pages/TemplateLibraryPage";
+import { BackupCenterPage } from "../pages/BackupCenterPage";
 import { CompetitionListPage } from "../pages/CompetitionListPage";
 import { CompetitionCreatePage } from "../pages/CompetitionCreatePage";
 import { CompetitionPlayPage } from "../pages/CompetitionPlayPage";
@@ -15,10 +21,23 @@ export function Router() {
   switch (page.route) {
     case "project-list":
       return <ProjectListPage />;
+    case "decision-setup":
+      return <DecisionSetupPage />;
     case "project-overview":
       return <ProjectOverviewPage />;
     case "dataset":
-      return <DatasetPage />;
+    case "option-board":
+      return <OptionBoardPage />;
+    case "criteria-lab":
+      return <CriteriaLabPage />;
+    case "decision-funnel":
+      return <DecisionFunnelPage />;
+    case "decision-journal":
+      return <DecisionJournalPage />;
+    case "template-library":
+      return <TemplateLibraryPage />;
+    case "backup-center":
+      return <BackupCenterPage />;
     case "competition-list":
       return <CompetitionListPage />;
     case "competition-create":

@@ -57,7 +57,7 @@ export function generateReport(
     targetTopK: competition.settings.targetTopK,
   });
 
-  const validComparisons = comparisons.filter((c) => c.result !== "skip");
+  const validComparisons = comparisons.filter((c) => c.result !== "skip" && c.result !== "unsure");
   const totalDuration = comparisons.reduce((sum, c) => sum + (c.durationMs || 0), 0);
   const avgDecision = validComparisons.length > 0 ? totalDuration / validComparisons.length / 1000 : undefined;
 

@@ -86,4 +86,32 @@ describe("computeRankings", () => {
     expect(rankings[0].itemId).toBe("a");
     expect(rankings[0].rating).toBeGreaterThan(rankings[1].rating);
   });
+
+  it("returns non-zero confidence after items have been compared", () => {
+    const ids = ["a", "b", "c"];
+    const comparisons: Comparison[] = [
+      {
+        id: "1",
+        projectId: "p",
+        competitionId: "c",
+        leftItemId: "a",
+        rightItemId: "b",
+        result: "left_win",
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: "2",
+        projectId: "p",
+        competitionId: "c",
+        leftItemId: "a",
+        rightItemId: "c",
+        result: "left_win",
+        createdAt: new Date().toISOString(),
+      },
+    ];
+
+    const rankings = computeRankings(ids, comparisons);
+
+    expect(rankings[0].confidence).toBeGreaterThan(0);
+  });
 });

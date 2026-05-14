@@ -42,7 +42,7 @@ vi.mock("../db/repositories/competitionRepository", () => ({
 }));
 
 describe("CompetitionCreatePage", () => {
-  it("keeps future competition modes visible but disabled", async () => {
+  it("shows competition modes as visual choice cards", async () => {
     useNavigation.setState({
       page: { route: "competition-create", projectId: "project-1" },
       history: [],
@@ -54,10 +54,9 @@ describe("CompetitionCreatePage", () => {
       expect(screen.getByText("创建比赛")).toBeInTheDocument();
     });
 
-    expect(screen.getByRole("option", { name: "Elo 积分排位赛" })).toBeEnabled();
-    expect(screen.getByRole("option", { name: "智能采样赛（增强阶段可用）" })).toBeDisabled();
-    expect(screen.getByRole("option", { name: "单淘汰赛（增强阶段可用）" })).toBeDisabled();
-    expect(screen.getByRole("option", { name: "循环赛（增强阶段可用）" })).toBeDisabled();
-    expect(screen.getByRole("option", { name: "瑞士轮（增强阶段可用）" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /智能快排/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /锦标赛/ })).toBeInTheDocument();
+    expect(screen.getByText("颁奖台式快速决出冠军")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "比赛模式" })).not.toBeInTheDocument();
   });
 });

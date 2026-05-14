@@ -7,6 +7,7 @@ import { computeRankings } from "../logic/rating/elo";
 import type { Competition } from "../types/competition";
 import type { RatingSnapshot, CompetitionReport } from "../types/report";
 import { generateReport } from "../logic/analytics/reportBuilder";
+import { computeConfidence } from "../logic/analytics/confidence";
 import { createReport } from "../db/repositories/reportRepository";
 import { downloadRankingCsv } from "../logic/export/exportRankingCsv";
 import { FileDown, BarChart3 } from "lucide-react";
@@ -29,7 +30,12 @@ export function CompetitionResultsPage() {
     (async () => {
       const comp = await getCompetition(competitionId); if (!comp) return; setCompetition(comp);
       const comps = await getComparisonsByCompetition(competitionId);
-      setRatings(computeRankings(comp.participantItemIds, comps));
+      const rankings = computeRankings(comp.participantItemIds, comps);
+      setRatings(computeConfidence(rankings, comps, comp.participantItemIds, {
+        mode: comp.mode,
+        maxComparisons: comp.settings.maxComparisons,
+        targetTopK: comp.settings.targetTopK,
+      }));
       setReport(await getReportByCompetition(competitionId) || null);
     })();
   }, [competitionId, projectId]);

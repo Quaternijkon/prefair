@@ -1,5 +1,5 @@
 import type { Comparison } from "../../types/comparison";
-import type { ParticipantSnapshot } from "../../types/competition";
+import type { CompetitionMode, ParticipantSnapshot } from "../../types/competition";
 import type { RatingSnapshot } from "../../types/report";
 
 interface PairCandidate {
@@ -12,10 +12,23 @@ export function selectNextPair(
   participants: ParticipantSnapshot[],
   comparisons: Comparison[],
   ratings: RatingSnapshot[],
-  targetTopK?: number
+  targetTopK?: number,
+  mode: CompetitionMode = "smart_sampling"
 ): { leftItemId: string; rightItemId: string } | null {
   const ids = participants.map((p) => p.itemId);
   if (ids.length < 2) return null;
+
+  if (mode === "single_elimination") {
+    return selectSingleEliminationPair(ids, comparisons);
+  }
+
+  if (mode === "round_robin") {
+    return selectRoundRobinPair(ids, comparisons);
+  }
+
+  if (mode === "swiss") {
+    return selectSwissPair(ids, comparisons, ratings);
+  }
 
   const ratingMap = new Map(ratings.map((r) => [r.itemId, r]));
   const comparisonMap = new Map<string, number>();
@@ -96,4 +109,94 @@ export function selectNextPair(
   return Math.random() > 0.5
     ? { leftItemId: best.leftItemId, rightItemId: best.rightItemId }
     : { leftItemId: best.rightItemId, rightItemId: best.leftItemId };
+}
+
+function selectSingleEliminationPair(
+  ids: string[],
+  comparisons: Comparison[]
+): { leftItemId: string; rightItemId: string } | null {
+  const lossCounts = new Map<string, number>();
+  const matchCounts = buildMatchCounts(comparisons);
+
+  for (const comp of comparisons) {
+    if (comp.result === "left_win") {
+      lossCounts.set(comp.rightItemId, (lossCounts.get(comp.rightItemId) || 0) + 1);
+    } else if (comp.result === "right_win") {
+      lossCounts.set(comp.leftItemId, (lossCounts.get(comp.leftItemId) || 0) + 1);
+    } else if (comp.result === "both_bad") {
+      lossCounts.set(comp.leftItemId, (lossCounts.get(comp.leftItemId) || 0) + 1);
+      lossCounts.set(comp.rightItemId, (lossCounts.get(comp.rightItemId) || 0) + 1);
+    }
+  }
+
+  const activeIds = ids
+    .filter((id) => (lossCounts.get(id) || 0) === 0)
+    .sort((a, b) => (matchCounts.get(a) || 0) - (matchCounts.get(b) || 0));
+
+  if (activeIds.length <= 1) return null;
+  return { leftItemId: activeIds[0], rightItemId: activeIds[1] };
+}
+
+function selectRoundRobinPair(
+  ids: string[],
+  comparisons: Comparison[]
+): { leftItemId: string; rightItemId: string } | null {
+  const seenPairs = buildSeenPairs(comparisons);
+
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      const pairKey = toPairKey(ids[i], ids[j]);
+      if (!seenPairs.has(pairKey)) {
+        return { leftItemId: ids[i], rightItemId: ids[j] };
+      }
+    }
+  }
+
+  return null;
+}
+
+function selectSwissPair(
+  ids: string[],
+  comparisons: Comparison[],
+  ratings: RatingSnapshot[]
+): { leftItemId: string; rightItemId: string } | null {
+  const seenPairs = buildSeenPairs(comparisons);
+  const ratingMap = new Map(ratings.map((rating) => [rating.itemId, rating]));
+  const sortedIds = [...ids].sort((a, b) => {
+    const ratingA = ratingMap.get(a)?.rating ?? 1500;
+    const ratingB = ratingMap.get(b)?.rating ?? 1500;
+    return ratingB - ratingA;
+  });
+
+  for (let offset = 1; offset < sortedIds.length; offset++) {
+    for (let i = 0; i + offset < sortedIds.length; i++) {
+      const leftItemId = sortedIds[i];
+      const rightItemId = sortedIds[i + offset];
+      if (!seenPairs.has(toPairKey(leftItemId, rightItemId))) {
+        return { leftItemId, rightItemId };
+      }
+    }
+  }
+
+  return null;
+}
+
+function buildSeenPairs(comparisons: Comparison[]): Set<string> {
+  return new Set(comparisons.map((comp) => toPairKey(comp.leftItemId, comp.rightItemId)));
+}
+
+function buildMatchCounts(comparisons: Comparison[]): Map<string, number> {
+  const matchCounts = new Map<string, number>();
+
+  for (const comp of comparisons) {
+    if (comp.result === "skip") continue;
+    matchCounts.set(comp.leftItemId, (matchCounts.get(comp.leftItemId) || 0) + 1);
+    matchCounts.set(comp.rightItemId, (matchCounts.get(comp.rightItemId) || 0) + 1);
+  }
+
+  return matchCounts;
+}
+
+function toPairKey(leftItemId: string, rightItemId: string): string {
+  return [leftItemId, rightItemId].sort().join("::");
 }

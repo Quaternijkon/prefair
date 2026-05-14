@@ -11,7 +11,7 @@ import type { RatingSnapshot } from "../types/report";
 import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, Flag } from "lucide-react";
 
 const modeLabels: Record<string, string> = {
-  elo_ladder: "Elo 积分排位赛", smart_sampling: "智能采样赛", single_elimination: "单淘汰赛", round_robin: "循环赛", swiss: "瑞士轮",
+  elo_ladder: "Elo 排位", smart_sampling: "智能快排", single_elimination: "锦标赛", round_robin: "循环赛", swiss: "瑞士轮",
 };
 
 export function CompetitionPlayPage() {
@@ -64,7 +64,13 @@ export function CompetitionPlayPage() {
 
   const selectPair = useCallback(() => {
     if (!competition) return null;
-    const pair = selectNextPair(competition.participantSnapshot, comparisons, ratings, competition.settings.targetTopK);
+    const pair = selectNextPair(
+      competition.participantSnapshot,
+      comparisons,
+      ratings,
+      competition.settings.targetTopK,
+      competition.mode
+    );
     if (!pair) return null;
     const left = competition.participantSnapshot.find((p) => p.itemId === pair.leftItemId);
     const right = competition.participantSnapshot.find((p) => p.itemId === pair.rightItemId);

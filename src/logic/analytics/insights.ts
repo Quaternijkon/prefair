@@ -32,19 +32,19 @@ export function generateInsights(
     });
   }
 
-  const lowConfItems = rankings.filter((r) => r.confidence < 50);
+  const lowConfItems = rankings.filter((r) => r.confidence < 35);
   if (lowConfItems.length > 0) {
     const names = lowConfItems.slice(0, 5).map((r) => findItemName(r.itemId, competition)).join("、");
     insights.push({
       type: "low_confidence",
-      title: `低可信度项目 (${lowConfItems.length} 项)`,
-      description: `有 ${lowConfItems.length} 项的可信度不足 50%，包括：${names}。建议对这些项目进行更多比较，以提高排名准确性。样本量不足是导致低可信度的主要原因。`,
+      title: `需要更多样本 (${lowConfItems.length} 项)`,
+      description: `${names} 等 ${lowConfItems.length} 项暂时缺少足够胜负信号。若这些项目影响最终选择，可以追加少量比较；若只关注冠军或 Top K，可直接使用当前结果。`,
       itemIds: lowConfItems.map((r) => r.itemId),
     });
   }
 
   const controversialItems = rankings.filter((r) => {
-    if (r.confidence < 50 && r.rank <= Math.ceil(rankings.length * 0.3)) {
+    if (r.confidence < 45 && r.rank <= Math.ceil(rankings.length * 0.3)) {
       return true;
     }
     if (r.wins > 0 && r.losses > 0 && r.wins > r.losses * 0.4 && r.losses > r.wins * 0.4) {

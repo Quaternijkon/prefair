@@ -51,7 +51,11 @@ export function generateReport(
   comparisons: Comparison[],
   rankings: RatingSnapshot[]
 ): Omit<CompetitionReport, "id"> {
-  const ratingsWithConfidence = computeConfidence(rankings, comparisons, competition.participantItemIds);
+  const ratingsWithConfidence = computeConfidence(rankings, comparisons, competition.participantItemIds, {
+    mode: competition.mode,
+    maxComparisons: competition.settings.maxComparisons,
+    targetTopK: competition.settings.targetTopK,
+  });
 
   const validComparisons = comparisons.filter((c) => c.result !== "skip");
   const totalDuration = comparisons.reduce((sum, c) => sum + (c.durationMs || 0), 0);

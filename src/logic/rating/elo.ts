@@ -99,11 +99,24 @@ export function computeRankings(
     rank: index + 1,
     rating: Math.round(state.rating),
     uncertainty: Math.round(state.uncertainty),
-    confidence: 0,
+    confidence: computeBaselineConfidence(state),
     wins: state.wins,
     losses: state.losses,
     draws: state.draws,
     skips: state.skips,
     matches: state.matches,
   }));
+}
+
+function computeBaselineConfidence(state: EloState): number {
+  if (state.matches === 0) return 0;
+
+  const matchFactor = Math.min((state.matches / 3) * 45, 45);
+  const uncertaintyFactor = Math.min(
+    ((INITIAL_UNCERTAINTY - state.uncertainty) / (INITIAL_UNCERTAINTY - 50)) * 35,
+    35
+  );
+  const decisionSignal = state.wins !== state.losses ? 20 : 12;
+
+  return Math.round(matchFactor + uncertaintyFactor + decisionSignal);
 }

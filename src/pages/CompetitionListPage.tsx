@@ -8,7 +8,7 @@ import { formatDate } from "../utils/date";
 import { Trophy, Play, Pause, CheckCircle, Plus } from "lucide-react";
 
 const modeLabels: Record<string, string> = {
-  elo_ladder: "Elo 积分排位赛", smart_sampling: "智能采样赛", single_elimination: "单淘汰赛", round_robin: "循环赛", swiss: "瑞士轮",
+  elo_ladder: "Elo 排位", smart_sampling: "智能快排", single_elimination: "锦标赛", round_robin: "循环赛", swiss: "瑞士轮",
 };
 const statusLabels: Record<string, string> = {
   draft: "草稿", running: "进行中", paused: "已暂停", completed: "已完成", archived: "已归档",
